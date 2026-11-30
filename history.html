@@ -242,6 +242,9 @@ for(const [oldId,newId] of Object.entries(aliases)){
    attempts:(old.attempts||0)+(current?.attempts||0),misses:(old.misses||0)+(current?.misses||0)};
  delete state.answers[oldId];
 }
+for(const position of Object.values(state.positions)){
+ if(position&&aliases[position.id])position.id=aliases[position.id];
+}
 const questionById=new Map(allQuestions.map(q=>[q.id,q]));
 const ownerOf=new Map(quick.flatMap(q=>q.links.map(id=>[id,q])));
 const openRounds=new Map();
@@ -384,7 +387,8 @@ function card(q,inDialog=false){
    const [cls,msg]=classifications(q,i,selected,result);
    const reason=result&&!q.quick&&q.reasons[i];
    const explanation=reason?'<span class="option-reason">'+paint(reason,'rule',colors,oneColor(namedCrimes(o),colors)||topicColor)+'</span>':'';
-   return '<label class="option '+cls+'"><input name="answer" type="'+(q.multi?'checkbox':'radio')+'" value="'+i+'" '+(selected.has(i)?'checked ':'')+(result?'disabled':'')+'><span class="letter">'+letters[i]+'</span><span class="opt-text">'+studyPaint(o,q,'option',colors,topicColor)+'</span><span class="state">'+msg+'</span>'+explanation+'</label>';
+   const optionText=result?studyPaint(o,q,'option',colors,topicColor):esc(o);
+   return '<label class="option '+cls+'"><input name="answer" type="'+(q.multi?'checkbox':'radio')+'" value="'+i+'" '+(selected.has(i)?'checked ':'')+(result?'disabled':'')+'><span class="letter">'+letters[i]+'</span><span class="opt-text">'+optionText+'</span><span class="state">'+msg+'</span>'+explanation+'</label>';
  }).join('');
  const from='第 '+q.ch+' 章 · '+chapters[q.ch-1];
  const question=studyPaint(q.q,q,result?'fact':'label',colors);
