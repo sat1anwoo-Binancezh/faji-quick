@@ -74,6 +74,11 @@ input[type=search]{flex:1;min-width:140px}
 .quick .section-end{margin-top:9px}
 .quick-review{margin:8px 0;color:var(--sub);font-size:.89rem}
 .quick-links{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:9px}
+.major-rule{margin:10px 0;padding:8px 12px;border-radius:7px;background:#f3f4f6;color:#222;font-size:.91rem;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere}
+.klc-key,.marker.klc-key{color:#dc2626;font-weight:700}
+.klc-relation,.klc-code{color:#2563eb}
+.klc-recall{margin:9px 0;font-size:.86rem;line-height:1.7}
+.klc-code{margin-inline-start:12px;white-space:nowrap}
 .state{font-size:.79rem;font-weight:740;white-space:nowrap}
 .correct .state{color:var(--green)}
 .missing .state{color:var(--yellow)}
@@ -87,20 +92,14 @@ input[type=search]{flex:1;min-width:140px}
 .verdict.bad{background:#fff5da;color:#654a0a}
 .lead{margin:12px 0;overflow-wrap:anywhere}
 .law,.right{color:var(--blue);font-weight:720}
-.wrong,.exception,.boundary{color:var(--red);font-weight:720}
-.study-keyword{font-weight:750;text-decoration:underline;text-underline-offset:.16em}
-.boundary .marker{color:inherit}
+.wrong{color:var(--red);font-weight:720}
 .marker{color:inherit;background:linear-gradient(transparent 62%,var(--marker) 62%,var(--marker) 95%,transparent 95%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .marker.fact{--marker:#ffefaf}
 .marker.rule{--marker:#d5e7ff}
-.marker.critical{--marker:#f5d1cb}
-.marker.good{--marker:#cdeedc}
 .marker.crime-a{--marker:#bbe3fc}
 .marker.crime-b{--marker:#e5caf6}
 .marker.crime-c{--marker:#bce9d3}
 .marker.crime-d{--marker:#f9d2bb}
-.marker.crime-name{font-weight:740}
-.marker.feature{--marker:#f3e4b8}
 .evidence{margin-top:13px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:var(--sub)}
 .evidence summary{cursor:pointer;font-size:.87rem;font-weight:690}
 .evidence p{margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -279,9 +278,21 @@ function list(){
  return activeBank().filter(q=>(!state.ch||q.ch===state.ch)&&(state.source==='all'||topic(q)===state.source)&&
   terms.every(term=>searchable.get(q.id).includes(term)));
 }
-const cue=/(?:明知|误以为|没有另行|仅是|仅有|未经|事后|事前|事中|不能|不应|不属于|不构成|不足|未满\s*\d+\s*周岁|已满\s*\d+\s*周岁|没有|主动|强行|拒绝|拒不承认|封闭(?:的)?包间|遗落|拾得|[一二两三四五六七八九十百千万]+(?:多|余)?万元|(?:\d+(?:\.\d+)?\s*(?:万余元|余万元|百万元|万元|元|人|年|个月|分钟|周岁|毫克|毫升|千克))|因[^，。；]{1,10}(?=[，。；])|另行实施|同一行为|独立实施|依法|当场|使用暴力|到案后|逃匿)/g;
-const legal=/(?:不构成犯罪|不得|但[是若]|除非|不再|不属于|一罪论处|数罪并罚|从一重罪处断|择一重罪|择重处罚|[应可]以?当?[从减]轻|应当|可以|既遂|未遂|中止|竞合|共同犯罪|刑事责任|从重处罚|免除处罚|法定刑|因果关系|不正当利益|非法占有目的)/g;
-const elements=/(?:以非法占有为目的|非法占有目的|利用(?:本人|他人)?职务(?:上|中)?(?:的)?便利|利用职务之便|利用职权|利用影响力|违反国家规定|国家机关工作人员|非国家工作人员|国家工作人员|司法工作人员|公司、企业工作人员|直接负责的主管人员|自然人|特殊主体|一般主体|犯罪主体|犯罪客体|主观方面|客观方面|构成要件|独立实施|同一行为|数罪并罚|从一重罪(?:处断|处罚)|择一重罪|想象竞合|法条竞合|吸收犯|牵连犯|结果加重|法定刑升格|一罪论处|故意|过失|明知|误以为|不正当利益|谋取利益|以营利为目的|以牟利为目的|足以造成[^，。；]{1,12}|危害公共安全|情节(?:显著轻微|较轻|严重|特别严重|恶劣)|数额(?:特别巨大|巨大|较大)|严重后果|重大损失|拒不(?:归还|交出|返还|履行)|未经(?:许可|批准|同意)|(?:当场)?使用暴力|暴力、胁迫|暴力、威胁|错误认识|处分财物|财产损失|秘密窃取|既遂|未遂|中止|主犯|从犯|帮助犯|法定刑|(?:导致|致人)(?:重伤|死亡|轻伤)|(?:不满|已满)\s*\d+\s*周岁|\d+(?:\.\d+)?\s*(?:万余元|余万元|百万元|万元|元|人|年|周岁|次))/g;
+const sharedTerms = '独立实施|同一行为|当场使用暴力|违反国家规定|以非法占有为目的|以牟利为目的|以营利为目的|承担连带责任|承担补充责任|承担相应责任|本级人大常委会|未经许可|未经批准|未经同意|足以危及|法定事由|法律后果|构成要件|重大过失|公序良俗|如实供述|自动投案|没有正当理由|明确表示拒绝|实际控制|无权处分|善意取得|应当知道|不予保护|情节严重|数额较大|主要责任|实际交付|拒不履行|附带民事诉讼';
+const termsBySubject = {
+ criminal: '从一重罪处断|数罪并罚|一罪论处|法定刑升格|以犯罪论处|择一重罪|从重处罚|从轻处罚|减轻处罚|免除处罚|从轻或者减轻处罚|刑事责任|罪过形式|犯罪预备|犯罪未遂|犯罪中止|犯罪既遂|意志以外|已经着手|未得逞|自动有效|法条竞合|想象竞合|吸收犯|牵连犯|结果加重犯|共同犯罪|共同故意|共同过失|实行过限|帮助犯|主犯|从犯|教唆犯|间接正犯|先行行为|救助义务|因果关系|介入因素|特殊体质|紧急避险|正当防卫|防卫过当|不真正不作为犯|过于自信|疏忽大意|过失|故意|一般累犯|特别累犯|自首|坦白|立功|退赃|缓刑|假释|追诉时效|犯罪所得|不正当利益|国家工作人员|非国家工作人员|司法工作人员|直接负责的主管人员|利用职务上的便利|利用职权|职务便利|非法占有|暴力胁迫|支付结算|资金转移|受害人处分财物|重大交通事故|严重危及人身安全|醉酒驾驶|辅助驾驶|危险程度',
+ civil: '意思表示真实|民事行为能力|强制性规定|不违背公序良俗|到达相对人|知道内容|数据电文|相对人|意思表示|法律行为无效|尚未生效|请求撤销|确有重大误解|重大误解|显失公平|恶意串通|表见代理|无权代理|善意第三人|善意买受人|合理价格|受领交付|指示交付|占有改定|简易交付|返还原物|移转占有|取得所有权|不发生物权效力|抵押登记|最高额抵押|价款抵押|抵押权|质权|留置权|预告登记|异议登记|应收账款|房地一并抵押|建设用地使用权|土地承包经营权|正常经营活动|代为清偿|提供担保|提存|不当得利|无因管理|期限届满|主债务履行期|诉讼时效|除斥期间|书面通知|报批义务人|批准机关|贷款人|借款人|定作人|承揽人|承揽合同|合同成立|合同生效|实际提供借款|格式条款|通常理解|预约合同|本约成立|债务人|债权人|受让人|连带责任保证|一般保证|保证期间|先诉抗辩|定金罚则|不产生定金效力|举证责任|先履行抗辩|同时履行抗辩|不安抗辩|催告后|合理期限|合同目的|合同解除|通知到达|履行主要义务|对抗善意第三人|实际损失|可得利益|合理止损|违约金|知识产权|善意占有|信息网络传播权|完全民事行为能力|夫妻共同财产|夫妻共同债务|离婚冷静期|共同生活|严重精神损害|代位继承|法定继承|遗嘱继承|自书遗嘱|遗赠扶养协议|过错责任|无过错责任|推定有过错|安全保障义务|医疗机构|污染环境|破坏生态|好意同乘|敏感个人信息|个人信息保护|必要份额',
+ law: '马克思主义法学|唯物史观|历史唯物主义|社会法学派|自然法学派|分析法学派|共产党宣言|资本论|德国古典哲学|主权管辖|法的本质|法的规范性|法的普遍性|法的程序性|法的规范作用|法的社会作用|指引作用|评价作用|预测作用|教育作用|强制作用|法律责任|归责原则|责任法定|法律制裁|法律关系|法律事实|法律概念|法律规则|法律原则|法律部门|法律体系|授权性规则|义务性规则|强行性规则|任意性规则|禁止性规则|法律渊源|正式渊源|非正式渊源|法律位阶|法律溯及力|不溯及既往|特别法优于一般法|上位法优于下位法|新法优于旧法|科学立法|严格执法|公正司法|全民守法|法治政府|依法治国|依宪治国|比例原则|程序正义|实体正义|实质平等|形式平等|法律论证|法律推理|形式推理|实质推理|文义解释|体系解释|目的解释|历史解释|立法解释|司法解释|国家强制力|国家意志|经济基础|价值位阶|个案平衡|正当请求|法律移植|法律继承|大陆法系|普通法系|英美法系|诚实守信|信赖保护|执法监督',
+ constitution: '全国人民代表大会常务委员会|全国人大常委会|全国人民代表大会|全国人大|地方各级人大|人大常委会|宪法和法律委员会|国务院|国家主席|中央军事委员会|国家监察委员会|监察委员会|最高人民法院|最高人民检察院|人民法院|人民检察院|省级人大常委会|上一级人民政府|代表资格审查委员会|设区的市|民族自治地方|民族区域自治|自治条例|单行条例|人民代表大会制度|人民民主专政|民主集中制|国家结构形式|合宪性审查|备案审查|依法备案|宪法监督|宪法解释|宪法修改|制宪权|人民主权|根本政治制度|现行宪法|国家一切权力属于人民|权力制约|平等权|人身自由|通信自由|通信秘密|政治自由|言论自由|宗教信仰自由|基本权利|劳动权|受教育权|物质帮助权|财产权|人格尊严|选举权|被选举权|申诉权|监督权|提出罢免案|提出质询案|书面联名|依法任免|根据决定|发布特赦令|选民直接选举|无记名投票|行政首长负责制|特赦|政治协商|基层群众自治|特别行政区|高度自治|中央人民政府|国家立法权',
+ history: '诸法合体|民刑不分|礼法合一|德主刑辅|明德慎罚|明刑弼教|明刑弼教|德本刑用|礼法合治|家族本位|公开铸刑书|铸刑鼎|竹刑|九刑|汤刑|禹刑|赎刑|爰书|读鞫|鞫狱|告劾|鞠谳分司|鞫谳分司|翻异别推|三刺|三宥|三赦|五听|断狱|傅别|束矢|钧金|死刑复奏|秋冬行刑|春秋决狱|恤刑|慎刑|亲亲得相首匿|亲亲相隐|官当|八议|十恶|重罪十条|准五服以制罪|轻其所轻|重其所重|保辜|六礼|纳采|问名|纳吉|纳征|请期|亲迎|七出|三不去|义绝|和离|录囚|廷尉|大理寺|御史台|刑部|审刑院|都察院|理藩院|宗正府|宣政院|三法司|九卿会审|三司推事|秋审|朝审|当庭判决|不告不理|片面最惠国待遇|领事裁判权|成文法典|判例法|临时约法|自首|刺配|凌迟|徒刑|流刑|迁刑|廷杖|发遣|充军|不道|不孝|不睦|大不敬|谋大逆|谋反|谋叛|简牍|唐律疏议|宋刑统|大明律|大清律例|法经|秦律|李悝|子产|商鞅|叔向|汉文帝|汉景帝|唐太宗|唐高宗|张斐|杜预'
+};
+const scoringTerms = [...new Set((sharedTerms+'|'+(termsBySubject[subject.id]||'')).split('|'))].sort((a,b)=>b.length-a.length);
+const literalPattern = words=>new RegExp(words.map(word=>word.replace(/[.*+?^$\${}()|[\]\\]/g,'\\$&')).join('|'),'gu');
+const termPattern = literalPattern(scoringTerms);
+const measuring=/(?:不满|未满|已满|年满|不少于|至少|不超过|超过|满)?(?:\d+(?:\.\d+)?(?:万|亿)?|[零一二两三四五六七八九十百千万]+)(?:%|％|周岁|个月|年|日|天|小时|万元|元|人|次|分之[零一二两三四五六七八九十百千万\d]+)(?![一二三四五六七八九十\d])/gu;
+const factCue=/明知|误以为|事先通谋|另起犯意|事后|事前|当场|排除外援|无法履行|尚未交付|尚未登记|未及时申报|有效防止|直接参与|中途退出|明知已报警|主要义务|另有约定|未经同意|应经批准|超过必要限度/gu;
+const normCue=/可以|应当|不得|不能|不构成|不成立|不承担|不得对抗|除外|未经|未获批准|仅限|原则上|只有|有过错|无效|未生效/gu;
+const relationCue=/(?:原字口诀|口诀|判断顺序|判断路径|共同点|区别|先后顺序|法定例外|例外|后果|条件|原则|界)(?=[：:])/gu;
 const crimeTerms=Object.keys(crimes).sort((a,b)=>b.length-a.length);
 const crimePattern=crimeTerms.length?new RegExp(crimeTerms.map(name=>name.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&')).join('|'),'g'):null;
 const colorNames=['crime-a','crime-b','crime-c','crime-d'];
@@ -297,46 +308,92 @@ function oneColor(mentions,colors){
  const names=new Set(mentions.map(m=>m.name));
  return names.size===1?colors.get(mentions[0].name):'';
 }
-function paint(text,part,colors,defaultColor=''){
- const mentions=namedCrimes(text);
- const spans=mentions.map(m=>({...m,style:'crime-name '+colors.get(m.name)}));
- const fields=part==='label'?[]:part==='fact'?[cue]:part==='option'?[elements,cue]:[elements,legal];
- let highlights=0;
- for(const expression of fields){
-   for(const m of text.matchAll(expression)){
-     const from=m.index,to=from+m[0].length;
-     if(highlights>=10||spans.some(s=>from<s.to&&to>s.from))continue;
-     const breaks=['。','；','！','？','\n'];
-     const start=1+Math.max(...breaks.map(x=>text.lastIndexOf(x,from-1)));
-     const end=Math.min(...breaks.map(x=>text.indexOf(x,to)<0?text.length:text.indexOf(x,to)));
-     const matched=oneColor(mentions.filter(x=>x.from>=start&&x.to<=end),colors)||oneColor(mentions,colors);
-     const neutral=part==='option'?'feature':part==='fact'?'fact':/^(?:不|但|除非|未遂|中止)/.test(m[0])?'critical exception':'rule law';
-     spans.push({from,to,style:part==='fact'?neutral:matched||defaultColor||neutral});
-     highlights++;
+function paint(text,part,colors,defaultColor='',legacy=[]){
+ if(!text)return '';
+ const candidates=[];
+ const facts=part==='label'||part==='fact';
+ const add=(pattern,kind,priority)=>{
+   for(const match of text.matchAll(pattern)){
+     candidates.push({from:match.index,to:match.index+match[0].length,kind,priority});
    }
- }
- let html='', cursor=0;
- for(const {from,to,style} of spans.sort((a,b)=>a.from-b.from)){
-   html+=esc(text.slice(cursor,from))+'<span class="marker '+style+'">'+esc(text.slice(from,to))+'</span>';
-   cursor=to;
+ };
+ const mentions=namedCrimes(text);
+ for(const mention of mentions)candidates.push({...mention,kind:'crime',priority:6});
+ add(termPattern,'key',5);
+ add(measuring,'key',5);
+ if(subject.id==='history')add(/《[^《》！？；，。\n]{2,13}》/gu,'key',5);
+ add(factCue,'fact',4);
+ add(normCue,'key',2);
+ add(relationCue,'relation',5);
+ const terms=[...new Set(legacy)].filter(term=>typeof term==='string'&&term.length>=2&&term.length<=15&&
+  !/[，。！？；：:、\n]/u.test(term)&&
+  !/^(?:是|可|即|对|不|有|应|均|都|属于|只要|一般|原则|按照|依据|当|没有|需要|任何)/u.test(term))
+  .sort((a,b)=>b.length-a.length);
+ if(terms.length)add(literalPattern(terms),'key',3);
+
+ let html='',cursor=0;
+ // A scoring term can be a short phrase, while the rest of the sentence
+ // remains plain. Cap the marked text separately in each clause.
+ for(const match of text.matchAll(/[^。！？；\n]+/gu)){
+   const from=match.index,to=from+match[0].length;
+   const size=match[0].trim().length;
+   const chosen=[];
+   const nearby=mentions.filter(s=>s.from>=from&&s.to<=to);
+   const crimeColor=oneColor(nearby,colors)||oneColor(mentions,colors)||defaultColor;
+   let budget=Math.min(34,Math.floor(size*.64));
+   const local=candidates.filter(s=>s.from>=from&&s.to<=to)
+     .sort((a,b)=>b.priority-a.priority||(b.to-b.from)-(a.to-a.from)||a.from-b.from);
+   for(const mark of local){
+     const length=mark.to-mark.from;
+     if(chosen.some(s=>s.from<mark.to&&s.to>mark.from))continue;
+     const standalone=length===size&&length<=15&&
+       (mark.kind==='crime'||scoringTerms.includes(match[0].trim()));
+     if((length>budget&&!standalone)||chosen.length>=6)continue;
+     const tone=mark.kind==='crime'?colors.get(mark.name):facts?'fact':crimeColor||'rule';
+     const style=mark.kind==='relation'?'klc-relation':
+       'marker '+tone+(standalone?'':' klc-key');
+     chosen.push({...mark,style});
+     budget-=length;
+   }
+   for(const {from,to,style} of chosen.sort((a,b)=>a.from-b.from)){
+     html+=esc(text.slice(cursor,from))+'<span class="'+style+'">'+esc(text.slice(from,to))+'</span>';
+     cursor=to;
+   }
  }
  return html+esc(text.slice(cursor));
 }
 function studyPaint(text,q,part,colors,defaultColor){
- if(!q.emphasis)return paint(text,part,colors,defaultColor);
- const [words,red,blue]=q.emphasis;
- const marks=part==='label'||part==='fact'?words.map(s=>[s,'study-keyword'+(part==='fact'?' marker fact':'')]):
-   [...red.map(s=>[s,'wrong']),...blue.map(s=>[s,'right'])];
- const candidates=marks.filter(([s])=>s).sort((a,b)=>b[0].length-a[0].length);
- if(!candidates.length)return esc(text);
- const classes=new Map(candidates);
- const re=new RegExp([...classes.keys()].map(s=>s.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&')).join('|'),'g');
- let start=0,html='';
- for(const match of text.matchAll(re)){
-   html+=esc(text.slice(start,match.index))+'<strong class="'+classes.get(match[0])+'">'+esc(match[0])+'</strong>';
-   start=match.index+match[0].length;
- }
- return html+esc(text.slice(start));
+ const [stem=[],red=[],blue=[]]=q.emphasis||[];
+ return paint(text,part,colors,defaultColor,part==='label'||part==='fact'?stem:[...stem,...red,...blue]);
+}
+const recallPatterns={
+ 'criminal/A-W99': ['并列','故行','＋','共同故意','行为'],
+ 'criminal/A-W136': ['并列','死免诉','｜','犯罪人死亡','有罪免刑','依法不起诉'],
+ 'criminal/A-W175': ['缓刑四条件','轻悔险影','＋','犯罪情节较轻','有悔罪表现','无再犯危险','对社区无重大不良影响'],
+ 'criminal/A-W182': ['并列','管缓假监','｜','管制','缓刑','假释','暂予监外执行'],
+ 'civil/A-MF008-3': ['并列','书信传','＋','合同书','信件','传真'],
+ 'civil/A-MF061-1': ['无效分包','资再主','｜','分给无资质者','再分包','主体结构分包'],
+ 'civil/A-MF002-2': ['指定监护','亲序照意品违','＋','亲疏','顺序','照护能力','意愿','品行','不利违法行为'],
+ 'law/A-K58-2': ['对应','评指','｜','评价','指引'],
+ 'law/A-K61-2': ['并列','指评强','＋','指引','评价','强制'],
+ 'law/A-K48-2': ['并列','实批人历','＋','实践性','批判性','人文性','历史性'],
+ 'law/A-K116-1': ['实施方式','执司守','｜','执法','司法','守法'],
+ 'constitution/A-K38-1': ['总理任免','提决任','→','国家主席提名','全国人大决定','国家主席依决定任免'],
+ 'constitution/A-K45-2': ['常委会组成','主副委','＋','主任','副主任','委员'],
+ 'constitution/A-K20-2': ['制定主体','区州县','｜','自治区','自治州','自治县人大'],
+ 'history/A-K13-3': ['对照','宥赦刺','｜','三宥','三赦','三刺'],
+ 'history/A-K20-3': ['婚姻条件','父媒同六','＋','父母之命','媒妁之言','同姓不婚','履行六礼'],
+ 'history/A-K2-3': ['并列','皇宗礼刑','＋','皇权至上','维护宗法伦理','引礼入法','以刑为主'],
+ 'history/A-K3-3': ['并列','民礼例责情','＋','民本','礼法结合','律例并行','明职课责','执法原情'],
+};
+function showRecall(q){
+ const recall=recallPatterns[subject.id+'/'+q.id];
+ if(!recall)return '';
+ const [relation,code,join,...terms]=recall;
+ if(!terms.every(term=>q.lead.includes(term)))return '';
+ return '<p class="klc-recall"><b class="klc-relation">'+esc(relation)+'</b>　'+
+   terms.map(term=>'<span class="klc-key">'+esc(term)+'</span>').join(' '+join+' ')+
+   '<span class="klc-code"><span>口诀</span> <b>'+esc(code)+'</b></span></p>';
 }
 function nav(){
  refreshToday();
@@ -386,7 +443,7 @@ function card(q,inDialog=false){
  const opts=q.options.map((o,i)=>{
    const [cls,msg]=classifications(q,i,selected,result);
    const reason=result&&!q.quick&&q.reasons[i];
-   const explanation=reason?'<span class="option-reason">'+paint(reason,'rule',colors,oneColor(namedCrimes(o),colors)||topicColor)+'</span>':'';
+   const explanation=reason?'<span class="option-reason">'+studyPaint(reason,q,'rule',colors,oneColor(namedCrimes(o),colors)||topicColor)+'</span>':'';
    const optionText=result?studyPaint(o,q,'option',colors,topicColor):esc(o);
    return '<label class="option '+cls+'"><input name="answer" type="'+(q.multi?'checkbox':'radio')+'" value="'+i+'" '+(selected.has(i)?'checked ':'')+(result?'disabled':'')+'><span class="letter">'+letters[i]+'</span><span class="opt-text">'+optionText+'</span><span class="state">'+msg+'</span>'+explanation+'</label>';
  }).join('');
@@ -403,6 +460,10 @@ function card(q,inDialog=false){
  (q.multi&&!result?'<div class="section-end"><span class="hint">选全后提交，漏选计错。</span><button class="action main submit-answer" type="submit" '+(selected.size?'':'disabled')+'>提交答案</button></div>':'')+'</form>'+
  (result?showResult(q,result,colors,topicColor):'')+'</article>';
 }
+function showMajor(q,colors){
+ if(!q.caseRefs?.length||!q.major)return '';
+ return '<div class="major-rule"><p>'+studyPaint(q.major,q,'rule',colors)+'</p></div>';
+}
 function showResult(q,result,colors,topicColor){
  const correct=q.key.map(i=>letters[i]).join('、');
  if(q.quick){
@@ -410,13 +471,14 @@ function showResult(q,result,colors,topicColor){
    const origins=q.links.map((id,i)=>'<button type="button" class="small-button" data-original="'+esc(id)+'">'+sourceButton(id,i)+'</button>').join('');
    const lead=q.lead.split('\n').map(line=>{
      const painted=studyPaint(line,q,'rule',colors,topicColor);
-     return /^界[:：]/.test(line)?'<strong class="boundary">'+painted+'</strong>':painted;
+     return painted;
    }).join('\n');
    return '<section class="result" tabindex="-1" aria-label="本题解析">'+
    '<div class="verdict '+(result.ok?'':'bad')+'">'+(result.ok?'答对了':mode==='mistakes'?'尚未订正':'答错了')+'　答案 '+correct+'</div>'+
-   '<p class="lead"><strong class="right">记住</strong>　'+lead+'</p>'+
+   (searchText(q.major||'')===searchText(q.lead)?'':'<p class="lead"><strong class="right">记住</strong>　'+lead+'</p>')+
    (trap&&(!result.ok||!q.lead.includes(trap))?'<p class="quick-review"><strong class="wrong">易错</strong>　'+paint(trap,'rule',colors,topicColor)+'</p>':'')+
    (q.note?'<p class="quick-review">'+paint(q.note,'rule',colors,topicColor)+'</p>':'')+
+   showMajor(q,colors)+showRecall(q)+
    (origins?'<div class="quick-links">'+origins+'</div>':'')+'</section>';
  }
  const missingReasons=q.reasons.some(line=>!line);
