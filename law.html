@@ -75,10 +75,10 @@ input[type=search]{flex:1;min-width:140px}
 .quick-review{margin:8px 0;color:var(--sub);font-size:.89rem}
 .quick-links{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:9px}
 .major-rule{margin:10px 0;padding:8px 12px;border-radius:7px;background:#f3f4f6;color:#222;font-size:.91rem;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere}
-.klc-key,.marker.klc-key{color:#dc2626;font-weight:700}
-.klc-relation,.klc-code{color:#2563eb}
+.klc-key{color:#dc2626;font-weight:700}
+.klc-action{color:#1d4ed8;font-weight:700}
 .klc-recall{margin:9px 0;font-size:.86rem;line-height:1.7}
-.klc-code{margin-inline-start:12px;white-space:nowrap}
+.klc-code{margin-inline-start:12px;white-space:nowrap;color:var(--sub)}
 .state{font-size:.79rem;font-weight:740;white-space:nowrap}
 .correct .state{color:var(--green)}
 .missing .state{color:var(--yellow)}
@@ -94,12 +94,9 @@ input[type=search]{flex:1;min-width:140px}
 .law,.right{color:var(--blue);font-weight:720}
 .wrong{color:var(--red);font-weight:720}
 .marker{color:inherit;background:linear-gradient(transparent 62%,var(--marker) 62%,var(--marker) 95%,transparent 95%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.marker.fact{--marker:#ffefaf}
-.marker.rule{--marker:#d5e7ff}
-.marker.crime-a{--marker:#bbe3fc}
-.marker.crime-b{--marker:#e5caf6}
-.marker.crime-c{--marker:#bce9d3}
-.marker.crime-d{--marker:#f9d2bb}
+.marker.crime{--marker:#bddefd}
+.marker.boundary{--marker:#fac2be}
+.marker.fault{--marker:#ffe79b}
 .evidence{margin-top:13px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:var(--sub)}
 .evidence summary{cursor:pointer;font-size:.87rem;font-weight:690}
 .evidence p{margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -108,6 +105,8 @@ input[type=search]{flex:1;min-width:140px}
 .mobile-menu{display:none;padding:5px 10px}
 .hint{font-size:.83rem;color:var(--sub)}
 .small-button{padding:5px 9px;font-size:.84rem}
+.small-button[data-outcome="correct"]{background:#e9f6ed;color:#20543a;border-color:#abcfb7}
+.small-button[data-outcome="wrong"]{background:#fff0ee;color:#862e27;border-color:#deb0aa}
 #about{max-width:min(560px,calc(100% - 26px));border:1px solid var(--line);border-radius:14px;padding:22px;color:inherit}
 #about::backdrop{background:#13203963}
 #about p{margin:8px 0}
@@ -268,6 +267,20 @@ function sourceButton(id,index){
  const q=questionById.get(id), source=sourceName(q);
  return (q.label||source==='母子'||source==='马工'?source:'专项')+(index+1);
 }
+const outcomeLabel={correct:'上次答对',wrong:'上次答错'};
+function updateLinkOutcome(button,status){
+ button.dataset.outcome=status;
+ button.title=outcomeLabel[status];
+ button.setAttribute('aria-label',button.textContent+'，'+outcomeLabel[status]);
+}
+function originLink(id,index){
+ const label=sourceButton(id,index);
+ const status=state.answers[id]?.status;
+ const outcome=outcomeLabel[status];
+ return '<button type="button" class="small-button" data-original="'+esc(id)+'"'+
+   (outcome?' data-outcome="'+status+'" title="'+outcome+'" aria-label="'+esc(label+'，'+outcome)+'"':'')+
+   '>'+esc(label)+'</button>';
+}
 function activeBank(){
  if(mode==='practice')return quick;
  const kind=$('wrongFilter').value;
@@ -286,85 +299,116 @@ const termsBySubject = {
  constitution: '全国人民代表大会常务委员会|全国人大常委会|全国人民代表大会|全国人大|地方各级人大|人大常委会|宪法和法律委员会|国务院|国家主席|中央军事委员会|国家监察委员会|监察委员会|最高人民法院|最高人民检察院|人民法院|人民检察院|省级人大常委会|上一级人民政府|代表资格审查委员会|设区的市|民族自治地方|民族区域自治|自治条例|单行条例|人民代表大会制度|人民民主专政|民主集中制|国家结构形式|合宪性审查|备案审查|依法备案|宪法监督|宪法解释|宪法修改|制宪权|人民主权|根本政治制度|现行宪法|国家一切权力属于人民|权力制约|平等权|人身自由|通信自由|通信秘密|政治自由|言论自由|宗教信仰自由|基本权利|劳动权|受教育权|物质帮助权|财产权|人格尊严|选举权|被选举权|申诉权|监督权|提出罢免案|提出质询案|书面联名|依法任免|根据决定|发布特赦令|选民直接选举|无记名投票|行政首长负责制|特赦|政治协商|基层群众自治|特别行政区|高度自治|中央人民政府|国家立法权',
  history: '诸法合体|民刑不分|礼法合一|德主刑辅|明德慎罚|明刑弼教|明刑弼教|德本刑用|礼法合治|家族本位|公开铸刑书|铸刑鼎|竹刑|九刑|汤刑|禹刑|赎刑|爰书|读鞫|鞫狱|告劾|鞠谳分司|鞫谳分司|翻异别推|三刺|三宥|三赦|五听|断狱|傅别|束矢|钧金|死刑复奏|秋冬行刑|春秋决狱|恤刑|慎刑|亲亲得相首匿|亲亲相隐|官当|八议|十恶|重罪十条|准五服以制罪|轻其所轻|重其所重|保辜|六礼|纳采|问名|纳吉|纳征|请期|亲迎|七出|三不去|义绝|和离|录囚|廷尉|大理寺|御史台|刑部|审刑院|都察院|理藩院|宗正府|宣政院|三法司|九卿会审|三司推事|秋审|朝审|当庭判决|不告不理|片面最惠国待遇|领事裁判权|成文法典|判例法|临时约法|自首|刺配|凌迟|徒刑|流刑|迁刑|廷杖|发遣|充军|不道|不孝|不睦|大不敬|谋大逆|谋反|谋叛|简牍|唐律疏议|宋刑统|大明律|大清律例|法经|秦律|李悝|子产|商鞅|叔向|汉文帝|汉景帝|唐太宗|唐高宗|张斐|杜预'
 };
-const scoringTerms = [...new Set((sharedTerms+'|'+(termsBySubject[subject.id]||'')).split('|'))].sort((a,b)=>b.length-a.length);
-const literalPattern = words=>new RegExp(words.map(word=>word.replace(/[.*+?^$\${}()|[\]\\]/g,'\\$&')).join('|'),'gu');
-const termPattern = literalPattern(scoringTerms);
+const actionsBySubject = {
+ criminal: '组织|领导|参加|指使|强令|教唆|帮助|着手|着手实行|实施|预谋|通谋|追赶|逃离|驾驶|逃逸|撞伤|撞死|撞车|救助|放弃|防止|侵害|反击|逼迫|胁迫|勒索|骗取|窃取|夺取|盗窃|抢劫|抢夺|侵占|诈骗|敲诈勒索|放火|爆炸|投放|非法占用|占用|转让|倒卖|改变|毁坏|持有|保管|窝藏|包庇|收买|收受|索取|侵吞|挪用|职务侵占|贪污|受贿|逃税|贩卖|走私|交代|供述|投案|揭发|举报|退还|藏匿|扣留|处罚|收缴|没收|追缴|暴力抗拒|转移|指认|拐卖|拐骗|暴力袭击|袭警|劝阻|阻止|扣押|骗领|损毁|携带|出售|购买|复制|传播|制造|出售',
+ civil: '报批|批准|订立|签订|变更|解除|撤销|确认|代理|追认|拒绝|请求|主张|通知|到达|承诺|催告|清偿|抵销|提存|履行|返还|交付|登记|公示|受领|转让|处分|支付|赔偿|补偿|给付|赔付|拍卖|变卖|抵押|质押|继承|赠与|承租|转租|出租|借用|受偿|分割|收养|委托|分包|发包|侵害|交还|报送|受理|同意|起诉|免责|抗辩|追偿|修理|更换|重作|恢复|停止|提供|接受|赔礼道歉|取得|承担',
+ law: '制定|修改|废止|批准|授权|公布|适用|遵守|实施|解释|推理|论证|调整|规范|保障|维护|限制|分配|制裁|执行|移植|继承|评估|监督|衡量|评价|承认|认可|行使',
+ constitution: '提名|决定|批准|选举|任免|罢免|选任|辞职|公布|提请|提出|发布|签署|制定|修改|废止|解释|审查|备案|审议|通过|表决|报告|监督|质询|撤销|改变|授予|设立|领导|任命|免职|主持|召集|联名|推荐|执行|履行|授权|行使|申诉|控告|检举|保护|审判|征收|征用|提交',
+ history: '颁布|公布|颁行|制定|修订|编纂|废止|铸造|刻写|援引|援法|审讯|审判|断案|会审|复核|复奏|上报|判决|监禁|发遣|充军|赦免|赎免|笞打|监察|纠举|申诉|告发|举告|登记|继承|缔结|解除|处罚|定罪|没收|收赎|改隶|呈报|录囚|提审|取保|署名|科举取士',
+};
+const extraTerms={
+ criminal:'普通刑法|特别刑法|刑法修正案|入罪类推|当然解释|扩大解释|文理解释|司法解释|罪刑法定|罪责刑相适应|法定刑|行为时法|裁判时法|未决案|从旧兼从轻|属地管辖|保护管辖|普遍管辖|实际控制|现实危险|非法牟利|法益|刑罚权|四要件|严重社会危害性|刑事违法性|应受刑罚惩罚性',
+ civil:'书面形式|合同书|信件|传真|电子邮件|当事人|监护人|监护资格|承运人|法定顺序|共同担任|双方共同理解|诚信原则|订约背景|合同性质|合同目的|正当理由|法定例外|有效|时效中止|时效中断|时效延长|承诺期间|约定形式|风险负担|准合同|签约主体|保证人|先履行义务',
+ law:'实在法|活法|自然法|分析法|社会法|社会实践|法律现象|统治阶级整体意志|物质生活条件|资本主义私有制|私有财产|身份依附|平等主体|中华法系|礼法结合|刑法发达|民法薄弱|底线价值|德法合治|文明成果|历史延续性|同类同待|合理差别|规范性|非规范性|非规范性法律文件|实践性|批判性|人文性|历史性|立法主体|法律效力|个案正义|溯及既往',
+ constitution:'制定主体|修改程序|效力最高|内容根本|程序更严|法律依据|正当程序|华侨|归侨|侨眷|个人本位|社会本位|启蒙思想|民主政治|成文宪法|不成文宪法|国家机构|邓小平理论|三权分立|政治力量对比|国家法定节假日|书面联名|全体代表|法定职权|按代表人数|出席人数|中国共产党领导|保障公民权利',
+ history:'政典|律典|判例|中华法系|皇权至上|宗法伦理|引礼入法|以刑为主|诸法并存|民刑有分|礼法结合|律例并行|案例指导|法定权责|考核监督|地域统治|王位世袭|宗法等级|自然经济|嫡长子继承|身份特权|罪疑从赎|因时因地|垂直管理|巫风|淫风|乱风|制礼作乐|三类契约|六赃|重法地法|按察使司|谳狱|保举|会典',
+};
+const scoringTerms = new Set((sharedTerms+'|'+termsBySubject[subject.id]+'|'+extraTerms[subject.id]+'|情节特别严重|不要求牟利|无牟利要求|必要限度|合意|直接责任').split('|'));
+const actions = new Set(actionsBySubject[subject.id].split('|'));
+const escapeRegex=word=>word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const longest=words=>[...words].sort((a,b)=>b.length-a.length);
+const literalPattern=words=>new RegExp(longest(words).map(escapeRegex).join('|'),'gu');
+const termPattern=literalPattern(scoringTerms);
+const actionPattern=literalPattern(actions);
 const measuring=/(?:不满|未满|已满|年满|不少于|至少|不超过|超过|满)?(?:\d+(?:\.\d+)?(?:万|亿)?|[零一二两三四五六七八九十百千万]+)(?:%|％|周岁|个月|年|日|天|小时|万元|元|人|次|分之[零一二两三四五六七八九十百千万\d]+)(?![一二三四五六七八九十\d])/gu;
-const factCue=/明知|误以为|事先通谋|另起犯意|事后|事前|当场|排除外援|无法履行|尚未交付|尚未登记|未及时申报|有效防止|直接参与|中途退出|明知已报警|主要义务|另有约定|未经同意|应经批准|超过必要限度/gu;
-const normCue=/可以|应当|不得|不能|不构成|不成立|不承担|不得对抗|除外|未经|未获批准|仅限|原则上|只有|有过错|无效|未生效/gu;
-const relationCue=/(?:原字口诀|口诀|判断顺序|判断路径|共同点|区别|先后顺序|法定例外|例外|后果|条件|原则|界)(?=[：:])/gu;
-const crimeTerms=Object.keys(crimes).sort((a,b)=>b.length-a.length);
-const crimePattern=crimeTerms.length?new RegExp(crimeTerms.map(name=>name.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&')).join('|'),'g'):null;
-const colorNames=['crime-a','crime-b','crime-c','crime-d'];
-function namedCrimes(text){return crimePattern?[...text.matchAll(crimePattern)].map(match=>({
- from:match.index,to:match.index+match[0].length,name:crimes[match[0]],
-})):[];}
-function crimeColors(q){
- const names=new Set([q.q,q.original,...q.options,...q.reasons,q.lead,q.note,q.full]
-  .flatMap(text=>namedCrimes(text).map(item=>item.name)));
- return new Map([...names].map((name,i)=>[name,colorNames[i%colorNames.length]]));
+const conditions=/事先通谋|另起犯意|未及时申报|尚未交付|尚未登记|另有约定|未经(?:同意|批准|许可)|应经批准|超过必要限度|从(?:重|轻)处罚|不予赔偿|不负刑事责任|无正当理由|不得对抗|原则上|不另定罪|未生效|无效/gu;
+const fault=/(?:直接故意|间接故意|共同故意|共同过失|疏忽大意的过失|过于自信的过失|重大过失|疏忽大意|过于自信|故意|过失|明知|应当预见)/gu;
+const boundaryLabel=/^\s*(?:界|界限|分界|核心区分点|区分关键)[：:]/u;
+const countBoundary=/同一(?:个)?行为|分别实施|另起犯意|重复评价|后行为被吸收|手段与目的|原因与结果|重行为涵盖轻行为/gu;
+const crimeNames=new Set(Object.keys(crimes).filter(name=>!name.includes('实质一罪')&&!name.endsWith('一罪')));
+const crimeAliases='参加恐怖组织罪|非法持有宣恐物品罪|组织、领导、参加恐怖组织罪|转让倒卖|非法占地'.split('|');
+if(subject.id==='criminal') for(const name of crimeAliases) crimeNames.add(name);
+const crimePattern=crimeNames.size?literalPattern(crimeNames):null;
+function isCrimeName(text,match){
+ if(match[0].endsWith('罪'))return true;
+ const before=text.slice(0,match.index);
+ const after=text.slice(match.index+match[0].length);
+ return /^(?:[：:]|[、与和]|罪)/u.test(after)
+   || /(?:定为|构成|成立|认定为|按|定|论|犯|以|属|构)$/u.test(before)
+   || /^[。！？\n]?$/.test(after)&&/(?:[、与和]|^)$/.test(before);
 }
-function oneColor(mentions,colors){
- const names=new Set(mentions.map(m=>m.name));
- return names.size===1?colors.get(mentions[0].name):'';
+function isAction(text,match){
+ const after=text.slice(match.index+match[0].length);
+ return !/^(?:性|权(?!利)|义务|制度|机关|主体|原则|规则|能力|程序|方法|形式|效力|方式|范围)/u.test(after);
 }
-function paint(text,part,colors,defaultColor='',legacy=[]){
+function paint(text,legacy=[],markBoundary=false){
  if(!text)return '';
  const candidates=[];
- const facts=part==='label'||part==='fact';
- const add=(pattern,kind,priority)=>{
+ const add=(pattern,kind,priority,accept=()=>true)=>{
    for(const match of text.matchAll(pattern)){
-     candidates.push({from:match.index,to:match.index+match[0].length,kind,priority});
+     if(accept(text,match))candidates.push({from:match.index,to:match.index+match[0].length,kind,priority});
    }
  };
- const mentions=namedCrimes(text);
- for(const mention of mentions)candidates.push({...mention,kind:'crime',priority:6});
- add(termPattern,'key',5);
- add(measuring,'key',5);
- if(subject.id==='history')add(/《[^《》！？；，。\n]{2,13}》/gu,'key',5);
- add(factCue,'fact',4);
- add(normCue,'key',2);
- add(relationCue,'relation',5);
- const terms=[...new Set(legacy)].filter(term=>typeof term==='string'&&term.length>=2&&term.length<=15&&
-  !/[，。！？；：:、\n]/u.test(term)&&
-  !/^(?:是|可|即|对|不|有|应|均|都|属于|只要|一般|原则|按照|依据|当|没有|需要|任何)/u.test(term))
-  .sort((a,b)=>b.length-a.length);
- if(terms.length)add(literalPattern(terms),'key',3);
+ if(crimePattern)add(crimePattern,'marker crime',10,isCrimeName);
+ if(subject.id==='criminal'||subject.id==='history')add(fault,'marker fault',9);
+ if(markBoundary)add(countBoundary,'marker boundary',8);
+ add(termPattern,'klc-key',6);
+ add(measuring,'klc-key',6);
+ add(/《[^《》！？；，。\n]{2,13}》/gu,'klc-key',7);
+ add(conditions,'klc-key',5);
+ add(actionPattern,'klc-action',5,isAction);
+ const keywords=[...new Set(legacy.flatMap(value=>typeof value==='string'?value.split(/[，。！？；：:、\n]/u):[]))]
+   .map(term=>term.trim())
+   .filter(term=>term.length>=2&&term.length<=9&&!/^(?:是|可|即|对|不|有|应|均|都|属于|只要|一般|原则|按|依据|当|没有|需要|任何|下列|由|在|通常)/u.test(term));
+ if(keywords.length)add(literalPattern(new Set(keywords)),'klc-key',4);
 
  let html='',cursor=0;
- // A scoring term can be a short phrase, while the rest of the sentence
- // remains plain. Cap the marked text separately in each clause.
- for(const match of text.matchAll(/[^。！？；\n]+/gu)){
-   const from=match.index,to=from+match[0].length;
-   const size=match[0].trim().length;
+ for(const clause of text.matchAll(/[^，。！？；、\n]+/gu)){
+   const from=clause.index,to=from+clause[0].length;
+   const size=clause[0].trim().length;
    const chosen=[];
-   const nearby=mentions.filter(s=>s.from>=from&&s.to<=to);
-   const crimeColor=oneColor(nearby,colors)||oneColor(mentions,colors)||defaultColor;
-   let budget=Math.min(34,Math.floor(size*.64));
-   const local=candidates.filter(s=>s.from>=from&&s.to<=to)
+   // A clause may contain a full crime name or a single scoring term.
+   // For longer prose, color only short words and phrases.
+   let budget=Math.min(16,Math.max(2,Math.floor(size*.52)));
+   let colored=0;
+   const local=candidates.filter(s=>s.from<to&&s.to>from)
      .sort((a,b)=>b.priority-a.priority||(b.to-b.from)-(a.to-a.from)||a.from-b.from);
    for(const mark of local){
+     if(mark.from<cursor||chosen.some(s=>s.from<mark.to&&s.to>mark.from))continue;
      const length=mark.to-mark.from;
-     if(chosen.some(s=>s.from<mark.to&&s.to>mark.from))continue;
-     const standalone=length===size&&length<=15&&
-       (mark.kind==='crime'||scoringTerms.includes(match[0].trim()));
-     if((length>budget&&!standalone)||chosen.length>=6)continue;
-     const tone=mark.kind==='crime'?colors.get(mark.name):facts?'fact':crimeColor||'rule';
-     const style=mark.kind==='relation'?'klc-relation':
-       'marker '+tone+(standalone?'':' klc-key');
-     chosen.push({...mark,style});
-     budget-=length;
+     const marker=mark.kind.startsWith('marker');
+     const exactTerm=mark.kind==='klc-key'&&mark.priority>=5&&length===size&&length<=13;
+     const keyWithContext=mark.kind==='klc-key'&&mark.priority>=6&&colored===0&&length<size&&length<=size*.76;
+     if(!marker&&(mark.from<from||mark.to>to||colored===3||length>budget&&!exactTerm&&!keyWithContext))continue;
+     chosen.push(mark);
+     if(!marker){
+       budget-=length;
+       colored++;
+     }
    }
-   for(const {from,to,style} of chosen.sort((a,b)=>a.from-b.from)){
-     html+=esc(text.slice(cursor,from))+'<span class="'+style+'">'+esc(text.slice(from,to))+'</span>';
+   for(const {from,to,kind} of chosen.sort((a,b)=>a.from-b.from)){
+     const value=text.slice(from,to);
+     const prefix=kind==='klc-key'&&[...value.matchAll(actionPattern)]
+       .find(m=>m.index===0&&m[0].length<=value.length-2&&
+         /^(?:承担|返还|取得|提出|发布|公布|保障|保护|履行|提供|变更|拒绝|限制|剥夺|请求|赔偿|追究)/u.test(m[0])&&isAction(value,m));
+     const highlighted=prefix
+       ? '<span class="klc-action">'+esc(prefix[0])+'</span><span class="klc-key">'+esc(value.slice(prefix[0].length))+'</span>'
+       : '<span class="'+kind+'">'+esc(value)+'</span>';
+     html+=esc(text.slice(cursor,from))+highlighted;
      cursor=to;
    }
  }
  return html+esc(text.slice(cursor));
 }
-function studyPaint(text,q,part,colors,defaultColor){
+function studyPaint(text,q,part){
  const [stem=[],red=[],blue=[]]=q.emphasis||[];
- return paint(text,part,colors,defaultColor,part==='label'||part==='fact'?stem:[...stem,...red,...blue]);
+ const legacy=part==='stem'?stem:[...red,...blue];
+ const criminal=subject.id==='criminal';
+ return text.split('\n').map(line=>{
+   const boundary=criminal&&boundaryLabel.test(line);
+   const marked=paint(line,legacy,criminal&&part==='rule'&&topic(q)==='罪数'&&!boundary);
+   return boundary?'<span class="marker boundary">'+marked+'</span>':marked;
+ }).join('\n');
 }
 const recallPatterns={
  'criminal/A-W99': ['并列','故行','＋','共同故意','行为'],
@@ -391,8 +435,8 @@ function showRecall(q){
  if(!recall)return '';
  const [relation,code,join,...terms]=recall;
  if(!terms.every(term=>q.lead.includes(term)))return '';
- return '<p class="klc-recall"><b class="klc-relation">'+esc(relation)+'</b>　'+
-   terms.map(term=>'<span class="klc-key">'+esc(term)+'</span>').join(' '+join+' ')+
+ return '<p class="klc-recall"><b>'+esc(relation)+'</b>　'+
+   terms.map(term=>studyPaint(term,q,'rule')).join(' '+join+' ')+
    '<span class="klc-code"><span>口诀</span> <b>'+esc(code)+'</b></span></p>';
 }
 function nav(){
@@ -438,56 +482,51 @@ document.addEventListener('toggle',event=>{
 function card(q,inDialog=false){
  const {selected=new Set(),result}=currentRounds().get(q.id)||{};
  const attempts=state.answers[q.id]?.attempts||0;
- const colors=crimeColors(q);
- const topicColor=oneColor(namedCrimes(q.q),colors);
  const opts=q.options.map((o,i)=>{
    const [cls,msg]=classifications(q,i,selected,result);
    const reason=result&&!q.quick&&q.reasons[i];
-   const explanation=reason?'<span class="option-reason">'+studyPaint(reason,q,'rule',colors,oneColor(namedCrimes(o),colors)||topicColor)+'</span>':'';
-   const optionText=result?studyPaint(o,q,'option',colors,topicColor):esc(o);
+   const explanation=reason?'<span class="option-reason">'+studyPaint(reason,q,'rule')+'</span>':'';
+   const optionText=result?studyPaint(o,q,'option'):esc(o);
    return '<label class="option '+cls+'"><input name="answer" type="'+(q.multi?'checkbox':'radio')+'" value="'+i+'" '+(selected.has(i)?'checked ':'')+(result?'disabled':'')+'><span class="letter">'+letters[i]+'</span><span class="opt-text">'+optionText+'</span><span class="state">'+msg+'</span>'+explanation+'</label>';
  }).join('');
  const from='第 '+q.ch+' 章 · '+chapters[q.ch-1];
- const question=studyPaint(q.q,q,result?'fact':'label',colors);
+ const question=studyPaint(q.q,q,'stem');
  const stem=(inDialog?'origin-stem-':'stem-')+q.id;
  return '<article class="pane'+(q.quick?' quick':'')+'" data-id="'+q.id+'" aria-labelledby="'+stem+'"><div class="choice-top"><div class="choice-meta"><span class="chip '+(q.multi?'multi':'')+'">'+(q.multi?'多选':'单选')+'</span>'+
  '<span class="round-count'+(attempts?' done':'')+'">已刷 '+attempts+' 轮</span><span class="tag">'+esc(q.quick?topic(q):sourceName(q))+'</span></div><span class="count">'+esc(from)+'</span></div>'+
  '<h2 class="question" id="'+stem+'" tabindex="-1">'+question+'</h2>'+
  (q.images?.length?q.images.map(path=>'<img class="source-image" loading="lazy" src="'+esc(path)+'" alt="原题题干和选项">').join(''):'')+
  scans(q.sourceImages,'查看原题扫描')+
- (q.original?'<details class="evidence"><summary>查看完整题干</summary><p>'+paint(q.original,result?'fact':'label',colors)+'</p></details>':'')+
+ (q.original?'<details class="evidence"><summary>查看完整题干</summary><p>'+studyPaint(q.original,q,'stem')+'</p></details>':'')+
  '<form><div class="options" role="group" aria-label="作答选项">'+opts+'</div>'+
  (q.multi&&!result?'<div class="section-end"><span class="hint">选全后提交，漏选计错。</span><button class="action main submit-answer" type="submit" '+(selected.size?'':'disabled')+'>提交答案</button></div>':'')+'</form>'+
- (result?showResult(q,result,colors,topicColor):'')+'</article>';
+ (result?showResult(q,result):'')+'</article>';
 }
-function showMajor(q,colors){
+function showMajor(q){
  if(!q.caseRefs?.length||!q.major)return '';
- return '<div class="major-rule"><p>'+studyPaint(q.major,q,'rule',colors)+'</p></div>';
+ return '<div class="major-rule"><p>'+studyPaint(q.major,q,'rule')+'</p></div>';
 }
-function showResult(q,result,colors,topicColor){
+function showResult(q,result){
  const correct=q.key.map(i=>letters[i]).join('、');
  if(q.quick){
    const trap=q.reasons.find((line,i)=>i!==q.key[0]&&line);
-   const origins=q.links.map((id,i)=>'<button type="button" class="small-button" data-original="'+esc(id)+'">'+sourceButton(id,i)+'</button>').join('');
-   const lead=q.lead.split('\n').map(line=>{
-     const painted=studyPaint(line,q,'rule',colors,topicColor);
-     return painted;
-   }).join('\n');
+   const origins=q.links.map(originLink).join('');
+   const lead=studyPaint(q.lead,q,'rule');
    return '<section class="result" tabindex="-1" aria-label="本题解析">'+
    '<div class="verdict '+(result.ok?'':'bad')+'">'+(result.ok?'答对了':mode==='mistakes'?'尚未订正':'答错了')+'　答案 '+correct+'</div>'+
    (searchText(q.major||'')===searchText(q.lead)?'':'<p class="lead"><strong class="right">记住</strong>　'+lead+'</p>')+
-   (trap&&(!result.ok||!q.lead.includes(trap))?'<p class="quick-review"><strong class="wrong">易错</strong>　'+paint(trap,'rule',colors,topicColor)+'</p>':'')+
-   (q.note?'<p class="quick-review">'+paint(q.note,'rule',colors,topicColor)+'</p>':'')+
-   showMajor(q,colors)+showRecall(q)+
+   (trap&&(!result.ok||!q.lead.includes(trap))?'<p class="quick-review"><strong class="wrong">易错</strong>　'+studyPaint(trap,q,'rule')+'</p>':'')+
+   (q.note?'<p class="quick-review">'+studyPaint(q.note,q,'rule')+'</p>':'')+
+   showMajor(q)+showRecall(q)+
    (origins?'<div class="quick-links">'+origins+'</div>':'')+'</section>';
  }
  const missingReasons=q.reasons.some(line=>!line);
  const complete=q.full&&q.full!==q.lead?
- '<details class="evidence"><summary>查看完整解析</summary><p>'+paint(q.full,'rule',colors)+'</p></details>':'';
+ '<details class="evidence"><summary>查看完整解析</summary><p>'+studyPaint(q.full,q,'rule')+'</p></details>':'';
  return '<section class="result" tabindex="-1" aria-label="本题解析">'+
  '<div class="verdict '+(result.ok?'':'bad')+'">'+(result.ok?'答对了':'本题有错选或漏选')+'　答案 '+correct+'</div>'+
- (q.lead&&missingReasons?'<p class="lead">'+paint(q.lead,'rule',colors)+'</p>':'')+
- (q.note?'<p class="lead"><b>口径说明</b>　'+paint(q.note,'rule',colors)+'</p>':'')+complete+
+ (q.lead&&missingReasons?'<p class="lead">'+studyPaint(q.lead,q,'rule')+'</p>':'')+
+ (q.note?'<p class="lead"><b>口径说明</b>　'+studyPaint(q.note,q,'rule')+'</p>':'')+complete+
  scans(q.solutionImages,'查看原书解析扫描')+
  '<p class="source-bar">'+esc(sourceName(q))+' · '+esc(q.ref)+(q.also?.length?' · 同题收录 '+esc(q.also.join('、')):'')+'</p></section>';
 }
@@ -567,6 +606,9 @@ function grade(form,selected){
    answer.practiceOk=previous.practiceOk??(previous.status==='correct');
  }
  state.answers[q.id]=answer;
+ if(!q.quick)for(const button of $('quiz').querySelectorAll('[data-original="'+CSS.escape(q.id)+'"]')){
+   updateLinkOutcome(button,answer.status);
+ }
  addToday();
  currentRounds().set(q.id,{selected,result:{ok}});
  const stem=pane.querySelector('.question').id;
