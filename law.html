@@ -41,6 +41,9 @@ h1,h2,h3,p{margin:0}
 h1{line-height:1.2;font-size:clamp(1.45rem,4vw,2.1rem);letter-spacing:-.035em}
 h2{font-size:1.1rem}
 .filters{display:flex;gap:8px;margin-top:15px;align-items:center;flex-wrap:wrap}
+.politics-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:9px}
+.politics-original,.politics-understanding{white-space:pre-wrap;overflow-wrap:anywhere}
+.politics-stars{color:#97630e;white-space:nowrap;font-size:.8rem}
 select,input[type=search]{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%;min-height:40px}
 input[type=search]{flex:1;min-width:140px}
 .pane{min-width:0;border:1px solid var(--line);border-radius:17px;padding:22px 25px;scroll-margin-top:70px}
@@ -150,6 +153,7 @@ body:has(#origin[open]){overflow:hidden}
         <option value="constitution">宪法学</option>
         <option value="history">法制史</option>
         <option value="civil">民法</option>
+        <option value="politics">政治</option>
       </select>
       <button type="button" class="mobile-menu" id="chapterMenu" aria-expanded="false" aria-controls="sidebar">章节</button>
       <button type="button" class="small-button notebook-toggle" id="globalMistakes">总错题本 <span id="globalWrongCount">0</span></button>
@@ -176,6 +180,12 @@ body:has(#origin[open]){overflow:hidden}
         <input id="search" type="search" placeholder="搜索题干关键词" aria-label="搜索题库" aria-controls="quiz">
         <button type="button" class="action notebook-toggle" id="mistakes"><span id="notebookLabel">错题本</span> <span id="wrongCount">0</span></button>
       </div>
+      <div id="politicsFilters" class="politics-filters" hidden>
+        <select id="politicsScope" aria-label="复习范围"><option value="priority">本轮优先</option><option value="all">全部题目</option><option value="new">仅未刷</option></select>
+        <select id="politicsStars" aria-label="星级"><option value="">不限星级</option></select>
+        <select id="politicsFreq" aria-label="考点组频"><option value="">不限考频</option><option value="known">有考频</option><option value="unknown">考频未知</option></select>
+        <span class="hint">按原文选填</span>
+      </div>
       <p id="resultCount" class="count result-count" aria-live="polite"></p>
     </section>
     <div id="quiz" class="question-list"></div>
@@ -197,6 +207,7 @@ body:has(#origin[open]){overflow:hidden}
 'use strict';
 const {chapters,questions,quick,aliases,coverage,crimes,subject={id:'criminal',name:'刑法',topics:['罪名','罪数','概念']}}=JSON.parse(document.getElementById('bank').textContent);
 const $=id=>document.getElementById(id);
+const isPolitics=subject.id==='politics';
 const key='faji-choices:'+subject.id+':v2', letters='ABCDE';
 const todayKey=key+':today';
 let todayMemory={};
@@ -216,7 +227,7 @@ function addToday(){
 }
 window.addEventListener('pageshow',refreshToday);
 document.addEventListener('visibilitychange',refreshToday);
-const subjectPages={criminal:location.protocol==='file:'?'index.html':'./',law:'law.html',constitution:'constitution.html',history:'history.html',civil:'civil.html'};
+const subjectPages={criminal:location.protocol==='file:'?'index.html':'./',law:'law.html',constitution:'constitution.html',history:'history.html',civil:'civil.html',politics:'politics.html'};
 $('subjectMenu').value=subject.id;
 $('subjectMenu').onchange=event=>{
  const next=new URL(subjectPages[event.target.value],location.href);
@@ -227,6 +238,8 @@ $('subjectMenu').onchange=event=>{
 $('sidebarTitle').textContent=subject.name+'章节';
 const allQuestions=[...quick,...questions];
 const state={ch:0,source:'all',search:'',answers:{},positions:{}};
+const politicsFilters={politicsScope:'priority',politicsStars:'',politicsFreq:''};
+if(isPolitics)Object.assign(state,politicsFilters);
 try{
  const current=localStorage.getItem(key);
  if(current) Object.assign(state,JSON.parse(current));
@@ -248,14 +261,16 @@ const ownerOf=new Map(quick.flatMap(q=>q.links.map(id=>[id,q])));
 const openRounds=new Map();
 const notebookRounds=new Map();
 for(const q of allQuestions){
- const {selected,status,practiceOk}=state.answers[q.id]||{};
- if(selected?.length)openRounds.set(q.id,{selected:new Set(selected),result:{ok:practiceOk??(status==='correct')}});
+ const {selected,status,practiceOk,optionTexts}=state.answers[q.id]||{};
+ const restored=isPolitics&&optionTexts?optionTexts.map(value=>q.options.indexOf(value)):selected;
+ if(restored?.length&&restored.every(i=>i>=0))openRounds.set(q.id,{selected:new Set(restored),result:{ok:practiceOk??(status==='correct')}});
 }
 let mode='practice', practiceView=null, originFlow=null;
 function currentRounds(){return mode==='mistakes'?notebookRounds:openRounds;}
 const searchText=text=>text.normalize('NFKC').replace(/\s+/g,'').toLowerCase();
 const searchable=new Map(allQuestions.map(q=>[q.id,searchText([q.id,q.q,q.original,q.ref,q.src,chapters[q.ch-1],
  q.full.match(/【考点】([^【]{1,80})|^对照考点：(.+)$/)?.[0],q.also?.join(' '),
+ isPolitics?q.sourceChapter:'',isPolitics?q.understanding:'',
  ...(q.links||[]).map(id=>questionById.get(id).q)].join(' '))]));
 let matches=[], loaded=0, positionTimer, listRevision=0;
 const esc=text=>String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -282,7 +297,13 @@ function originLink(id,index){
    '>'+esc(label)+'</button>';
 }
 function activeBank(){
- if(mode==='practice')return quick;
+ if(mode==='practice'){
+   if(!isPolitics)return quick;
+   return quick.filter(q=>
+     (state.politicsScope==='priority'?q.priority:state.politicsScope==='new'?!state.answers[q.id]?.attempts:true)&&
+     (state.politicsStars===''||q.stars===Number(state.politicsStars))&&
+     (state.politicsFreq===''||(q.groupFreq===null)===(state.politicsFreq==='unknown')));
+ }
  const kind=$('wrongFilter').value;
  return allQuestions.filter(q=>inNotebook(q)&&(kind==='all'||(kind==='quick')===!!q.quick));
 }
@@ -313,8 +334,8 @@ const extraTerms={
  constitution:'制定主体|修改程序|效力最高|内容根本|程序更严|法律依据|正当程序|华侨|归侨|侨眷|个人本位|社会本位|启蒙思想|民主政治|成文宪法|不成文宪法|国家机构|邓小平理论|三权分立|政治力量对比|国家法定节假日|书面联名|全体代表|法定职权|按代表人数|出席人数|中国共产党领导|保障公民权利',
  history:'政典|律典|判例|中华法系|皇权至上|宗法伦理|引礼入法|以刑为主|诸法并存|民刑有分|礼法结合|律例并行|案例指导|法定权责|考核监督|地域统治|王位世袭|宗法等级|自然经济|嫡长子继承|身份特权|罪疑从赎|因时因地|垂直管理|巫风|淫风|乱风|制礼作乐|三类契约|六赃|重法地法|按察使司|谳狱|保举|会典',
 };
-const scoringTerms = new Set((sharedTerms+'|'+termsBySubject[subject.id]+'|'+extraTerms[subject.id]+'|情节特别严重|不要求牟利|无牟利要求|必要限度|合意|直接责任').split('|'));
-const actions = new Set(actionsBySubject[subject.id].split('|'));
+const scoringTerms = new Set((sharedTerms+'|'+(termsBySubject[subject.id]||'')+'|'+(extraTerms[subject.id]||'')+'|情节特别严重|不要求牟利|无牟利要求|必要限度|合意|直接责任').split('|').filter(Boolean));
+const actions = new Set((actionsBySubject[subject.id]||'').split('|').filter(Boolean));
 const escapeRegex=word=>word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const longest=words=>[...words].sort((a,b)=>b.length-a.length);
 const literalPattern=words=>new RegExp(longest(words).map(escapeRegex).join('|'),'gu');
@@ -447,11 +468,13 @@ function nav(){
  $('wrongCount').hidden=mode==='mistakes';
  $('notebookLabel').textContent=mode==='mistakes'?'返回速刷':'错题本';
  $('wrongFilter').hidden=mode!=='mistakes';
+ $('politicsFilters').hidden=!isPolitics||mode!=='practice';
+ if(isPolitics)for(const name of Object.keys(politicsFilters))$(name).value=state[name];
  const counts=new Array(chapters.length+1).fill(0);
  for(const q of activeBank()){counts[0]++;counts[q.ch]++;}
- $('chapters').innerHTML=['全章',...chapters].map((label,i)=>'<button type="button" class="ch" data-ch="'+i+'" aria-current="'+(i===state.ch)+'"><span>'+esc(i?'第 '+i+' 章 · '+label:label)+'</span><small>'+counts[i]+'</small></button>').join('');
+ $('chapters').innerHTML=[isPolitics?'全部专题':'全章',...chapters].map((label,i)=>'<button type="button" class="ch" data-ch="'+i+'" aria-current="'+(i===state.ch)+'"><span>'+esc(!isPolitics&&i?'第 '+i+' 章 · '+label:label)+'</span><small>'+counts[i]+'</small></button>').join('');
  $('eyebrow').textContent=subject.name+(mode==='mistakes'?' · 错题本':' · 速刷');
- $('chapterTitle').textContent=state.ch?'第 '+state.ch+' 章　'+chapters[state.ch-1]:mode==='mistakes'?'待订正的题':'全部章节';
+ $('chapterTitle').textContent=state.ch?(isPolitics?'':'第 '+state.ch+' 章　')+chapters[state.ch-1]:mode==='mistakes'?'待订正的题':isPolitics?'全部专题':'全部章节';
  $('sourceFilter').value=state.source;
  $('chapterActions').hidden=mode!=='practice'||!state.ch;
  $('clearChapter').disabled=!chapterQuestions().some(q=>openRounds.has(q.id));
@@ -463,9 +486,9 @@ function classifications(q,i,selected,result){
  if(!result)return selected.has(i)?['selected',''] :['',''];
  if(q.key.includes(i)){
    if(selected.has(i))return ['correct','选对'];
-   return q.multi?['missing','漏选']:['correct','正确答案'];
+   return q.multi?['missing','漏选']:['correct',isPolitics?'原文用词':'正确答案'];
  }
- return selected.has(i)?['incorrect','错选']:['',''];
+ return selected.has(i)?['incorrect',isPolitics?'与原文不符':'错选']:['',''];
 }
 function scans(paths,title){
  if(!paths?.length)return '';
@@ -486,18 +509,20 @@ function card(q,inDialog=false){
    const [cls,msg]=classifications(q,i,selected,result);
    const reason=result&&!q.quick&&q.reasons[i];
    const explanation=reason?'<span class="option-reason">'+studyPaint(reason,q,'rule')+'</span>':'';
-   const optionText=result?studyPaint(o,q,'option'):esc(o);
+   const optionText=result&&!isPolitics?studyPaint(o,q,'option'):esc(o);
    return '<label class="option '+cls+'"><input name="answer" type="'+(q.multi?'checkbox':'radio')+'" value="'+i+'" '+(selected.has(i)?'checked ':'')+(result?'disabled':'')+'><span class="letter">'+letters[i]+'</span><span class="opt-text">'+optionText+'</span><span class="state">'+msg+'</span>'+explanation+'</label>';
  }).join('');
- const from='第 '+q.ch+' 章 · '+chapters[q.ch-1];
- const question=studyPaint(q.q,q,'stem');
+ const from=isPolitics?q.subject:'第 '+q.ch+' 章 · '+chapters[q.ch-1];
+ const question=isPolitics?esc(q.q):studyPaint(q.q,q,'stem');
+ const stars=isPolitics&&q.stars?'<span class="politics-stars" aria-label="'+q.stars+'星">'+
+   (q.stars<=5?'★'.repeat(q.stars):'★ × '+q.stars)+'</span>':'';
  const stem=(inDialog?'origin-stem-':'stem-')+q.id;
  return '<article class="pane'+(q.quick?' quick':'')+'" data-id="'+q.id+'" aria-labelledby="'+stem+'"><div class="choice-top"><div class="choice-meta"><span class="chip '+(q.multi?'multi':'')+'">'+(q.multi?'多选':'单选')+'</span>'+
- '<span class="round-count'+(attempts?' done':'')+'">已刷 '+attempts+' 轮</span><span class="tag">'+esc(q.quick?topic(q):sourceName(q))+'</span></div><span class="count">'+esc(from)+'</span></div>'+
+ '<span class="round-count'+(attempts?' done':'')+'">已刷 '+attempts+' 轮</span><span class="tag">'+esc(q.quick?topic(q):sourceName(q))+'</span>'+stars+'</div><span class="count">'+esc(from)+'</span></div>'+
  '<h2 class="question" id="'+stem+'" tabindex="-1">'+question+'</h2>'+
  (q.images?.length?q.images.map(path=>'<img class="source-image" loading="lazy" src="'+esc(path)+'" alt="原题题干和选项">').join(''):'')+
  scans(q.sourceImages,'查看原题扫描')+
- (q.original?'<details class="evidence"><summary>查看完整题干</summary><p>'+studyPaint(q.original,q,'stem')+'</p></details>':'')+
+ (q.original&&!isPolitics?'<details class="evidence"><summary>查看完整题干</summary><p>'+studyPaint(q.original,q,'stem')+'</p></details>':'')+
  '<form><div class="options" role="group" aria-label="作答选项">'+opts+'</div>'+
  (q.multi&&!result?'<div class="section-end"><span class="hint">选全后提交，漏选计错。</span><button class="action main submit-answer" type="submit" '+(selected.size?'':'disabled')+'>提交答案</button></div>':'')+'</form>'+
  (result?showResult(q,result):'')+'</article>';
@@ -508,6 +533,17 @@ function showMajor(q){
 }
 function showResult(q,result){
  const correct=q.key.map(i=>letters[i]).join('、');
+ if(isPolitics){
+   const alternate=questionById.get(q.distractorSourceId);
+   return '<section class="result" tabindex="-1" aria-label="本题原文">'+
+   '<div class="verdict '+(result.ok?'':'bad')+'">'+(result.ok?'答对了':'与原文不符')+'　原文选项 '+correct+'</div>'+
+   '<p class="lead politics-original">'+q.originalHtml+'</p>'+
+   (q.understanding?'<p class="quick-review"><strong>理解</strong>　<span class="politics-understanding">'+esc(q.understanding)+'</span></p>':'')+
+   (q.reviewNote?'<p class="quick-review">'+esc(q.reviewNote)+'</p>':'')+
+   (alternate&&!result.ok?'<details class="evidence"><summary>另一选项的出处 · '+esc(alternate.sourceChapter)+'</summary><p>'+alternate.originalHtml+'</p></details>':'')+
+   '<p class="source-bar">'+esc(q.ref)+(q.groupFreq===null?'':' · 考点组频 '+q.groupFreq)+'</p>'+
+   '<div class="quick-links"><button class="small-button" type="button" data-politics-next>下一题</button></div></section>';
+ }
  if(q.quick){
    const trap=q.reasons.find((line,i)=>i!==q.key[0]&&line);
    const origins=q.links.map(originLink).join('');
@@ -543,7 +579,7 @@ function appendCards(through=0){
 }
 function renderList({top=0,position=null}={}){
  const revision=++listRevision;
- const sources=subject.topics;
+ const sources=isPolitics&&state.ch?subject.topics.filter(chapter=>quick.some(q=>q.ch===state.ch&&q.topic===chapter)):subject.topics;
  if(!sources.includes(state.source)) state.source='all';
  $('sourceFilter').innerHTML='<option value="all">全部考点</option>'+sources.map(s=>'<option>'+esc(s)+'</option>').join('');
  $('search').value=state.search;
@@ -562,7 +598,10 @@ function renderList({top=0,position=null}={}){
    if(listRevision===revision)window.scrollBy(0,anchor.getBoundingClientRect().top-position.offset);
  });
 }
-function positionKey(){return state.ch+'/'+state.source;}
+function positionKey(){
+ const section=state.ch+'/'+state.source;
+ return isPolitics?section+'/'+Object.keys(politicsFilters).map(name=>state[name]).join('/'):section;
+}
 function rememberPosition(){
  if(mode!=='practice'||state.search||originFlow)return;
  const header=document.querySelector('.top').getBoundingClientRect().bottom;
@@ -602,6 +641,7 @@ function grade(form,selected){
  if(mode==='practice'){
    answer.selected=[...selected];
    answer.practiceOk=ok;
+   if(isPolitics)answer.optionTexts=[...selected].map(i=>q.options[i]);
  }else if(previous.selected?.length){
    answer.practiceOk=previous.practiceOk??(previous.status==='correct');
  }
@@ -618,6 +658,21 @@ function grade(form,selected){
  nav();persist();
 }
 function quizClick(event){
+ const nextButton=event.target.closest('[data-politics-next]');
+ if(nextButton){
+   const index=matches.findIndex(q=>q.id===nextButton.closest('.pane').dataset.id);
+   const next=matches[index+1];
+   if(!next){
+     nextButton.disabled=true;
+     nextButton.textContent='已到最后一题';
+     return;
+   }
+   if(index+1>=loaded)appendCards(index+2);
+   const heading=$('stem-'+next.id);
+   heading.closest('.pane').scrollIntoView();
+   heading.focus({preventScroll:true});
+   return;
+ }
  const original=event.target.closest('[data-original]');
  if(!original)return;
  const owner=questionById.get(original.closest('.pane').dataset.id);
@@ -693,6 +748,7 @@ $('clearChapter').onclick=()=>{
    if(answer){
      delete answer.selected;
      delete answer.practiceOk;
+     if(isPolitics)delete answer.optionTexts;
    }
  }
  for(const position of Object.keys(state.positions)){
@@ -713,6 +769,22 @@ $('search').oncompositionend=doSearch;
 $('aboutBtn').onclick=()=>$('about').showModal();
 $('coverage').innerHTML='<p>速刷 '+quick.length+' 道，巩固题 '+questions.length+' 道。</p>'+
  '<p>'+esc(Object.entries(coverage).map(([name,n])=>name+' '+n+' 道').join('、'))+'。刷题记录保存在当前浏览器。</p>';
+if(isPolitics){
+ const stars=[...new Set(quick.map(q=>q.stars))].sort((a,b)=>b-a);
+ for(const star of stars)$('politicsStars').add(new Option(star+' 星',String(star)));
+ for(const name of Object.keys(politicsFilters))$(name).onchange=event=>{
+   rememberPosition();
+   state[name]=event.target.value;
+   renderList({position:state.search?null:state.positions[positionKey()]});
+ };
+ document.addEventListener('keydown',event=>{
+   const selection={a:0,b:1,'1':0,'2':1}[event.key.toLowerCase()];
+   const pane=event.target.closest?.('#quiz .pane');
+   if(selection===undefined||!pane||event.repeat||event.altKey||event.ctrlKey||event.metaKey)return;
+   const input=pane.querySelector('input[value="'+selection+'"]:enabled');
+   if(input){event.preventDefault();input.click();}
+ });
+}
 history.scrollRestoration='manual';
 renderList({position:state.search?null:state.positions[positionKey()]});
 </script>
