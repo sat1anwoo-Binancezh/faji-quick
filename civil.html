@@ -79,7 +79,7 @@ input[type=search]{flex:1;min-width:140px}
 .quick-links{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:9px}
 .major-rule{margin:10px 0;padding:8px 12px;border-radius:7px;background:#f3f4f6;color:#222;font-size:.91rem;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere}
 .major-rule p+p{margin-top:8px}
-.case-star{color:#9a650a;font-size:.87rem}
+.case-star,.topic-star{color:#9a650a;font-size:.87rem}
 .klc-key{color:#dc2626;font-weight:700}
 .klc-action{color:#1d4ed8;font-weight:700}
 .klc-recall{margin:9px 0;font-size:.86rem;line-height:1.7}
@@ -210,6 +210,7 @@ body:has(#origin[open]){overflow:hidden}
 const {chapters,questions,quick,aliases,coverage,crimes,caseRules={},subject={id:'criminal',name:'刑法',topics:['罪名','罪数','概念']}}=JSON.parse(document.getElementById('bank').textContent);
 const $=id=>document.getElementById(id);
 const isPolitics=subject.id==='politics';
+const starredTopics=subject.id==='civil'?['法条','案例']:subject.id==='criminal'?['罪数','罪名']:[];
 const key='faji-choices:'+subject.id+':v2', letters='ABCDE';
 const todayKey=key+':today';
 let todayMemory={};
@@ -518,10 +519,11 @@ function card(q,inDialog=false){
  const question=isPolitics?esc(q.q):studyPaint(q.q,q,'stem');
  const stars=isPolitics&&q.stars?'<span class="politics-stars" aria-label="'+q.stars+'星">'+
    (q.stars<=5?'★'.repeat(q.stars):'★ × '+q.stars)+'</span>':'';
- const caseStar=q.quick&&q.caseRefs?.length?'<span class="case-star" role="img" aria-label="含案例规则" title="作答后查看案例规则">★</span>':'';
+ const questionStar=q.quick&&q.caseRefs?.length?'<span class="case-star" role="img" aria-label="含案例规则" title="作答后查看案例规则">★</span>':
+   q.quick&&starredTopics.includes(q.topic)?'<span class="topic-star" role="img" aria-label="'+esc(q.topic)+'速刷">★</span>':'';
  const stem=(inDialog?'origin-stem-':'stem-')+q.id;
  return '<article class="pane'+(q.quick?' quick':'')+'" data-id="'+q.id+'" aria-labelledby="'+stem+'"><div class="choice-top"><div class="choice-meta"><span class="chip '+(q.multi?'multi':'')+'">'+(q.multi?'多选':'单选')+'</span>'+
- '<span class="round-count'+(attempts?' done':'')+'">已刷 '+attempts+' 轮</span><span class="tag">'+esc(q.quick?topic(q):sourceName(q))+'</span>'+caseStar+stars+'</div><span class="count">'+esc(from)+'</span></div>'+
+ '<span class="round-count'+(attempts?' done':'')+'">已刷 '+attempts+' 轮</span><span class="tag">'+esc(q.quick?topic(q):sourceName(q))+'</span>'+questionStar+stars+'</div><span class="count">'+esc(from)+'</span></div>'+
  '<h2 class="question" id="'+stem+'" tabindex="-1">'+question+'</h2>'+
  (q.images?.length?q.images.map(path=>'<img class="source-image" loading="lazy" src="'+esc(path)+'" alt="原题题干和选项">').join(''):'')+
  scans(q.sourceImages,'查看原题扫描')+
