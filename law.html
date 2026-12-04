@@ -142,6 +142,8 @@ body:has(#origin[open]){overflow:hidden}
  .state{font-size:.72rem}
  .section-end{align-items:stretch}
 }
+
+.section-heading{display:flex;align-items:center;gap:3px}.section-heading>.ch{flex:1;min-width:0}.section-toggle{border:0;background:transparent;color:inherit;padding:8px;cursor:pointer;font-size:16px}.section-list{padding-left:15px;border-left:1px solid #a9b7c955;margin-left:10px}.section-item{font-size:.88em!important;text-align:left;width:100%;opacity:.94}.section-item[aria-current="true"]{opacity:1}
 </style>
 </head>
 <body>
@@ -240,7 +242,11 @@ $('subjectMenu').onchange=event=>{
 };
 $('sidebarTitle').textContent=subject.name+'章节';
 const allQuestions=[...quick,...questions];
-const state={ch:0,source:'all',search:'',answers:{},positions:{}};
+const sectionGroups={"3":[{"id":"1","label":"法的起源与历史类型","count":3},{"id":"2","label":"法系与法律演进","count":7},{"id":"3","label":"综合规则与其他考点","count":4}],"5":[{"id":"1","label":"主要法律价值","count":15},{"id":"2","label":"综合规则与其他考点","count":3}],"8":[{"id":"1","label":"法律渊源与分类","count":8},{"id":"2","label":"法律效力与冲突","count":10},{"id":"3","label":"综合规则与其他考点","count":17}],"10":[{"id":"1","label":"执法与司法","count":17},{"id":"2","label":"守法与法律监督","count":6},{"id":"3","label":"综合规则与其他考点","count":4}],"1":[{"id":"1","label":"法学与法理学研究对象","count":2},{"id":"2","label":"法学流派与马克思主义法学","count":5}],"2":[{"id":"1","label":"法的概念与本质","count":4},{"id":"2","label":"法的特征与法律文件","count":3}],"4":[{"id":"1","label":"法的规范作用","count":3},{"id":"2","label":"法的社会作用与局限","count":3}],"6":[{"id":"1","label":"法律规则的结构与分类","count":5},{"id":"2","label":"法律原则与法律概念","count":4}],"7":[{"id":"1","label":"法律部门划分与法律体系概念","count":5},{"id":"2","label":"我国法律部门的具体归属","count":4},{"id":"3","label":"我国法律体系特征与完善","count":2}],"9":[{"id":"1","label":"立法概念与体制","count":4},{"id":"2","label":"立法原则与领导","count":3},{"id":"3","label":"立法权限与程序","count":4}]};
+const sectionOf={"A-K53-2":"1","A-K54-1":"1","A-K143-2":"1","A-K55-1":"2","A-K55-2":"2","A-K56-1":"2","A-K56-2":"2","A-K57-1":"2","A-K57-3":"2","A-K143-1":"2","A-K53-1":"3","A-K54-2":"3","A-K54-3":"3","A-K57-2":"3","A-K62-2":"1","A-K63-1":"1","A-K63-2":"1","A-K64-1":"1","A-K64-2":"1","A-K65-1":"1","A-K65-2":"1","A-K66-1":"1","A-K66-2":"1","A-K67-2":"1","A-K68-1":"1","A-K69-1":"1","A-K69-2":"1","A-K69-3":"1","A-K144-1":"1","A-K62-1":"2","A-K62-3":"2","A-K144-2":"2","A-K91-1":"1","A-K91-2":"1","A-K92-1":"1","A-K98-1":"1","A-K98-2":"1","A-K99-1":"1","A-K108-1":"1","A-K108-2":"1","A-K93-1":"2","A-K96-1":"2","A-K97-2":"2","A-K100-2":"2","A-K101-1":"2","A-K101-2":"2","A-K103-1":"2","A-K103-2":"2","A-K104-1":"2","A-K105-1":"2","A-K92-2":"3","A-K93-2":"3","A-K94-1":"3","A-K94-2":"3","A-K95-1":"3","A-K95-2":"3","A-K96-2":"3","A-K97-1":"3","A-K97-3":"3","A-K97-4":"3","A-K99-2":"3","A-K100-1":"3","A-K104-2":"3","A-K106-1":"3","A-K106-2":"3","A-K107-1":"3","A-K107-2":"3","A-K116-1":"1","A-K116-2":"1","A-K118-1":"1","A-K118-2":"1","A-K120-1":"1","A-K120-2":"1","A-K121-1":"1","A-K122-2":"1","A-K123-1":"1","A-K123-2":"1","A-K124-1":"1","A-K125-1":"1","A-K125-2":"1","A-K125-3":"1","A-K126-1":"1","A-K126-2":"1","A-K129-1":"1","A-K121-3":"2","A-K127-1":"2","A-K127-2":"2","A-K128-1":"2","A-K128-2":"2","A-K130-2":"2","A-K117-1":"3","A-K119-1":"3","A-K121-2":"3","A-K122-1":"3","A-K48-1":"1","A-K49-3":"1","A-K48-2":"2","A-K48-3":"2","A-K48-4":"2","A-K49-1":"2","A-K49-2":"2","A-K50-1":"1","A-K50-2":"1","A-K50-3":"1","A-K51-1":"1","A-K51-2":"2","A-K52-1":"2","A-K52-2":"2","A-K58-1":"1","A-K58-2":"1","A-K59-1":"1","A-K60-1":"2","A-K61-1":"2","A-K61-2":"2","A-K72-2":"1","A-K72-3":"1","A-K76-1":"1","A-K77-1":"1","A-K78-1":"1","A-K74-1":"2","A-K79-1":"2","A-K82-1":"2","A-K83-1":"2","A-K84-1":"1","A-K84-2":"1","A-K85-1":"1","A-K86-2":"1","A-K86-3":"1","A-K87-1":"2","A-K87-2":"2","A-K88-1":"2","A-K89-2":"2","A-K90-1":"3","A-K90-2":"3","A-K109-1":"1","A-K109-2":"1","A-K110-1":"1","A-K110-2":"1","A-K111-2":"2","A-K112-1":"2","A-K112-2":"2","A-K111-1":"3","A-K114-1":"3","A-K114-2":"3","A-K115-1":"3"};
+const sectionOwner=q=>sectionOf[q.id]||sectionOf[ownerOf.get(q.id)?.id]||"";
+
+const state={ch:0,sec:'',source:'all',search:'',answers:{},positions:{}};
 const politicsFilters={politicsScope:'priority',politicsStars:'',politicsFreq:''};
 if(isPolitics)Object.assign(state,politicsFilters);
 try{
@@ -249,6 +255,8 @@ try{
  else if(subject.id==='criminal')state.answers=JSON.parse(localStorage.getItem('faji-choices:criminal:v1')||'{}').answers||{};
 }catch{}
 if(!Number.isInteger(state.ch)||state.ch<0||state.ch>chapters.length) state.ch=0;
+if(!sectionGroups[state.ch]?.some(x=>x.id===state.sec))state.sec='';
+const expandedSections=new Set(state.ch?[state.ch]:[]);
 for(const [oldId,newId] of Object.entries(aliases)){
  const old=state.answers[oldId], current=state.answers[newId];
  if(!old)continue;
@@ -314,7 +322,7 @@ function activeBank(){
 }
 function list(){
  const terms=state.search.normalize('NFKC').toLowerCase().split(/[\s,，、]+/).filter(Boolean);
- return activeBank().filter(q=>(!state.ch||q.ch===state.ch)&&(state.source==='all'||topic(q)===state.source)&&
+ return activeBank().filter(q=>(!state.ch||q.ch===state.ch)&&(!state.sec||sectionOwner(q)===state.sec)&&(state.source==='all'||topic(q)===state.source)&&
   terms.every(term=>searchable.get(q.id).includes(term)));
 }
 const sharedTerms = '独立实施|同一行为|当场使用暴力|违反国家规定|以非法占有为目的|以牟利为目的|以营利为目的|承担连带责任|承担补充责任|承担相应责任|本级人大常委会|未经许可|未经批准|未经同意|足以危及|法定事由|法律后果|构成要件|重大过失|公序良俗|如实供述|自动投案|没有正当理由|明确表示拒绝|实际控制|无权处分|善意取得|应当知道|不予保护|情节严重|数额较大|主要责任|实际交付|拒不履行|附带民事诉讼';
@@ -477,15 +485,20 @@ function nav(){
  if(isPolitics)for(const name of Object.keys(politicsFilters))$(name).value=state[name];
  const counts=new Array(chapters.length+1).fill(0);
  for(const q of activeBank()){counts[0]++;counts[q.ch]++;}
- $('chapters').innerHTML=[isPolitics?'全部专题':'全章',...chapters].map((label,i)=>'<button type="button" class="ch" data-ch="'+i+'" aria-current="'+(i===state.ch)+'"><span>'+esc(!isPolitics&&i?'第 '+i+' 章 · '+label:label)+'</span><small>'+counts[i]+'</small></button>').join('');
+ $('chapters').innerHTML=[isPolitics?'全部专题':'全章',...chapters].map((label,i)=>{
+ const sections=sectionGroups[i]||[];const expanded=expandedSections.has(i);const show=sections.length&&mode==='practice';
+ const btn='<button type="button" class="ch" data-ch="'+i+'" aria-current="'+(i===state.ch&&!state.sec)+'"><span>'+esc(i?'第 '+i+' 章 · '+label:label)+'</span><small>'+counts[i]+'</small></button>';
+ return '<div class="section-chapter"><div class="section-heading">'+btn+(show?'<button type="button" class="section-toggle" data-expand="'+i+'" aria-expanded="'+expanded+'" aria-label="展开或收起小节">'+(expanded?'▾':'▸')+'</button>':'')+'</div>'+(show&&expanded?'<div class="section-list">'+sections.map(sec=>'<button type="button" class="ch section-item" data-ch="'+i+'" data-sec="'+sec.id+'" aria-current="'+(state.ch===i&&state.sec===sec.id)+'"><span>'+esc(sec.label)+'</span><small>'+sec.count+'</small></button>').join('')+'</div>':'')+'</div>';
+ }).join('');
  $('eyebrow').textContent=subject.name+(mode==='mistakes'?' · 错题本':' · 速刷');
  $('chapterTitle').textContent=state.ch?(isPolitics?'':'第 '+state.ch+' 章　')+chapters[state.ch-1]:mode==='mistakes'?'待订正的题':isPolitics?'全部专题':'全部章节';
+ if(state.sec&&mode==='practice')$('chapterTitle').textContent+=' / '+(sectionGroups[state.ch]?.find(x=>x.id===state.sec)?.label||'');
  $('sourceFilter').value=state.source;
  $('chapterActions').hidden=mode!=='practice'||!state.ch;
  $('clearChapter').disabled=!chapterQuestions().some(q=>openRounds.has(q.id));
 }
 function chapterQuestions(){
- return allQuestions.filter(q=>(ownerOf.get(q.id)?.ch??q.ch)===state.ch);
+ return allQuestions.filter(q=>(ownerOf.get(q.id)?.ch??q.ch)===state.ch&&(!state.sec||sectionOwner(q)===state.sec));
 }
 function classifications(q,i,selected,result){
  if(!result)return selected.has(i)?['selected',''] :['',''];
@@ -609,7 +622,7 @@ function renderList({top=0,position=null}={}){
  });
 }
 function positionKey(){
- const section=state.ch+'/'+state.source;
+ const section=state.ch+'/'+state.source+(state.sec?'/sec-'+state.sec:'');
  return isPolitics?section+'/'+Object.keys(politicsFilters).map(name=>state[name]).join('/'):section;
 }
 function rememberPosition(){
@@ -721,19 +734,19 @@ $('nextOrigin').onclick=()=>{
  $('originQuiz').querySelector('.question').focus({preventScroll:true});
 };
 loadTrigger.onclick=()=>appendCards();
-$('chapters').onclick=event=>{const button=event.target.closest('[data-ch]');if(!button)return;
- rememberPosition();state.ch=Number(button.dataset.ch);state.search='';
+$('chapters').onclick=event=>{const toggle=event.target.closest('[data-expand]');if(toggle){const ch=Number(toggle.dataset.expand);if(expandedSections.has(ch))expandedSections.delete(ch);else expandedSections.add(ch);nav();return;}const button=event.target.closest('[data-ch]');if(!button)return;
+ rememberPosition();state.ch=Number(button.dataset.ch);state.sec=button.dataset.sec||'';if(state.ch)expandedSections.add(state.ch);state.search='';state.source='all';
  $('sidebar').classList.remove('open');$('chapterMenu').setAttribute('aria-expanded','false');
  renderList({position:mode==='practice'?state.positions[positionKey()]:null});};
 $('chapterMenu').onclick=()=>{const shown=$('sidebar').classList.toggle('open');$('chapterMenu').setAttribute('aria-expanded',String(shown));};
 function openNotebook(ch){
  if(mode==='practice'){
    rememberPosition();
-   practiceView={filters:{ch:state.ch,source:state.source,search:state.search},top:window.scrollY};
+   practiceView={filters:{ch:state.ch,sec:state.sec,source:state.source,search:state.search},top:window.scrollY};
    notebookRounds.clear();
  }
  mode='mistakes';
- Object.assign(state,{ch,source:'all',search:''});
+ Object.assign(state,{ch,sec:'',source:'all',search:''});
  $('wrongFilter').value='all';
  renderList();
 }
@@ -762,7 +775,7 @@ $('clearChapter').onclick=()=>{
    }
  }
  for(const position of Object.keys(state.positions)){
-   if(position.startsWith(state.ch+'/'))delete state.positions[position];
+   if(position.startsWith(state.ch+'/')&&(!state.sec||position.endsWith('/sec-'+state.sec)))delete state.positions[position];
  }
  renderList();
 };
@@ -772,7 +785,7 @@ $('sourceFilter').onchange=event=>{
 };
 function doSearch(event){
  if(event.isComposing||state.search===event.target.value)return;
- rememberPosition();state.search=event.target.value;state.ch=0;state.source='all';renderList();
+ rememberPosition();state.search=event.target.value;state.ch=0;state.sec='';state.source='all';renderList();
 }
 $('search').oninput=doSearch;
 $('search').oncompositionend=doSearch;

@@ -142,6 +142,8 @@ body:has(#origin[open]){overflow:hidden}
  .state{font-size:.72rem}
  .section-end{align-items:stretch}
 }
+
+.section-heading{display:flex;align-items:center;gap:3px}.section-heading>.ch{flex:1;min-width:0}.section-toggle{border:0;background:transparent;color:inherit;padding:8px;cursor:pointer;font-size:16px}.section-list{padding-left:15px;border-left:1px solid #a9b7c955;margin-left:10px}.section-item{font-size:.88em!important;text-align:left;width:100%;opacity:.94}.section-item[aria-current="true"]{opacity:1}
 </style>
 </head>
 <body>
@@ -240,7 +242,11 @@ $('subjectMenu').onchange=event=>{
 };
 $('sidebarTitle').textContent=subject.name+'章节';
 const allQuestions=[...quick,...questions];
-const state={ch:0,source:'all',search:'',answers:{},positions:{}};
+const sectionGroups={"1":[{"id":"1","label":"刑法性质与解释","count":5},{"id":"2","label":"基本原则","count":3},{"id":"3","label":"效力与管辖","count":4},{"id":"4","label":"综合规则与其他考点","count":5}],"5":[{"id":"1","label":"危害行为与不作为","count":6},{"id":"2","label":"因果关系与结果","count":5},{"id":"3","label":"综合规则与其他考点","count":2}],"6":[{"id":"1","label":"责任年龄与能力","count":6},{"id":"2","label":"单位犯罪与身份","count":4},{"id":"3","label":"综合规则与其他考点","count":5}],"7":[{"id":"1","label":"故意与过失","count":4},{"id":"2","label":"认识错误与目的","count":5},{"id":"3","label":"综合规则与其他考点","count":1}],"8":[{"id":"1","label":"正当防卫","count":5},{"id":"2","label":"紧急避险与其他事由","count":5}],"9":[{"id":"1","label":"犯罪预备与未遂","count":6},{"id":"2","label":"犯罪中止与既遂","count":5}],"10":[{"id":"1","label":"共同犯罪成立与形态","count":5},{"id":"2","label":"共犯分类与责任","count":6},{"id":"3","label":"综合规则与其他考点","count":2}],"13":[{"id":"1","label":"主刑","count":10},{"id":"2","label":"附加刑","count":4},{"id":"3","label":"综合规则与其他考点","count":3}],"14":[{"id":"1","label":"量刑情节","count":12},{"id":"2","label":"数罪并罚与缓刑","count":5},{"id":"3","label":"综合规则与其他考点","count":2}],"19":[{"id":"1","label":"交通与危险驾驶","count":14},{"id":"2","label":"危险方法与公共设施","count":12},{"id":"3","label":"枪支爆炸物与安全事故","count":9},{"id":"4","label":"综合规则与其他考点","count":3}],"20":[{"id":"1","label":"生产销售伪劣商品","count":10},{"id":"2","label":"走私与税收","count":13},{"id":"3","label":"金融秩序与金融诈骗","count":25},{"id":"4","label":"知识产权与市场交易","count":20},{"id":"5","label":"综合规则与其他考点","count":9}],"21":[{"id":"1","label":"生命健康","count":23},{"id":"2","label":"性权利","count":7},{"id":"3","label":"人身自由与人格","count":20},{"id":"4","label":"民主权利与家庭关系","count":3},{"id":"5","label":"综合规则与其他考点","count":4}],"22":[{"id":"1","label":"盗窃与抢夺","count":18},{"id":"2","label":"抢劫与敲诈","count":11},{"id":"3","label":"诈骗与侵占","count":16},{"id":"4","label":"财产损毁与挪用","count":5},{"id":"5","label":"综合规则与其他考点","count":1}],"23":[{"id":"1","label":"公共秩序与网络犯罪","count":35},{"id":"2","label":"司法秩序","count":26},{"id":"3","label":"毒品犯罪","count":8},{"id":"4","label":"色情与人口管理","count":12},{"id":"5","label":"文物资源与公共卫生","count":16}],"24":[{"id":"1","label":"贪污与挪用","count":17},{"id":"2","label":"受贿与行贿","count":21},{"id":"3","label":"综合规则与其他考点","count":3}],"25":[{"id":"1","label":"滥用职权与玩忽职守","count":7},{"id":"2","label":"司法及专项渎职","count":14},{"id":"3","label":"综合规则与其他考点","count":1}],"2":[{"id":"1","label":"犯罪基本特征","count":1},{"id":"2","label":"犯罪认定与但书","count":2}],"3":[{"id":"1","label":"犯罪构成要件与定罪","count":3},{"id":"2","label":"犯罪构成的分类","count":2}],"4":[{"id":"1","label":"客体类型与犯罪归类","count":3},{"id":"2","label":"犯罪客体与犯罪对象","count":1}],"11":[{"id":"1","label":"一罪类型与行为吸收","count":4},{"id":"2","label":"法条竞合","count":1}],"12":[{"id":"1","label":"刑事责任的特征","count":1},{"id":"2","label":"刑事责任的终结","count":1}],"15":[{"id":"1","label":"减刑条件与执行期限","count":2},{"id":"2","label":"假释条件与撤销","count":3},{"id":"3","label":"社区矫正","count":1}],"16":[{"id":"1","label":"追诉期限与起算","count":2},{"id":"2","label":"时效中断与追诉例外","count":3}],"17":[{"id":"1","label":"罪状与罪名","count":2},{"id":"2","label":"法定刑","count":1}],"18":[{"id":"1","label":"分裂颠覆与叛乱犯罪","count":4},{"id":"2","label":"叛逃投敌与间谍涉密犯罪","count":5}]};
+const sectionOf={"A-W1":"1","A-W5":"1","A-W8":"1","A-W7":"1","A-W10":"1","A-W11":"2","A-W12":"2","A-M4":"2","A-W14":"3","A-M3":"3","A-W13":"3","A-W15":"3","A-M5":"4","A-W3":"4","A-K3":"4","A-K1":"4","A-K2":"4","A-W25":"1","A-W26":"1","A-W27":"1","A-W33":"1","A-M11":"1","A-CASE-tail-01-1":"1","A-W30":"2","A-W32":"2","A-M14":"2","A-M15":"2","A-M16":"2","A-W36":"3","A-W37":"3","A-W43":"1","A-W42":"1","A-H3":"1","A-W44":"1","A-H2":"1","A-G18":"1","A-W49":"2","A-W46":"2","A-M19":"2","A-W48":"2","A-W39":"3","A-W41":"3","A-W45":"3","A-H4":"3","A-W39a":"3","A-W54":"1","A-W73":"1","A-W58":"1","A-W68":"1","A-W56":"2","A-W62":"2","A-W63":"2","A-W65":"2","A-M22":"2","A-W60":"3","A-W75":"1","A-W81b":"1","A-W76":"1","A-W77":"1","A-G27":"1","A-M26":"2","A-W83":"2","A-M25":"2","A-W82":"2","A-H6":"2","A-W91":"1","A-W93b":"1","A-M29":"1","A-W90":"1","A-W94":"1","A-H7":"1","A-W84":"2","A-W88":"2","A-M27":"2","A-W97":"2","A-CASE-tail-02-2":"2","A-W99":"1","A-W109":"1","A-W124":"1","A-W111":"1","A-CASE-tail-10-4":"1","A-W114":"2","A-W100":"2","A-M33":"2","A-W116":"2","A-W119":"2","A-W120":"2","A-W102":"3","A-W104":"3","A-W140":"1","A-W146":"1","A-W141":"1","A-W143":"1","A-W152":"1","A-W144":"1","A-H18":"1","A-W148":"1","A-H19":"1","A-G75":"1","A-W151":"2","A-H14":"2","A-W147":"2","A-H21":"2","A-W138":"3","A-W150":"3","A-W149":"3","A-W157":"1","A-W158":"1","A-W170":"1","A-W159b":"1","A-W161":"1","A-W164":"1","A-M39":"1","A-W169b":"1","A-W158a":"1","A-G38":"1","A-CASE-tail-08-2":"1","A-CASE-tail-25-2":"1","A-W155":"2","A-W174b":"2","A-W176b":"2","A-W175":"2","A-M41":"2","A-W165":"3","A-W173":"3","A-W211":"1","A-D8a":"1","A-W209":"1","A-D99":"1","A-C27":"1","A-C26":"1","A-W216":"1","A-C38":"1","A-C24":"1","A-S207":"1","A-CASE-tail-18-1":"1","A-CASE-tail-19-1":"1","A-CASE-tail-20-1":"1","A-CASE-tail-21-2":"1","A-D4":"2","A-D6":"2","A-C8":"2","A-C10":"2","A-D82":"2","A-W202":"2","A-D83":"2","A-C337":"2","A-W199":"2","A-C17":"2","A-W200":"2","A-C12":"2","A-W210":"3","A-D7":"3","A-C35":"3","A-D9":"3","A-D100b":"3","A-C20":"3","A-W206":"3","A-W207":"3","A-C34":"3","A-C13":"4","A-C14":"4","A-CASE-tail-08-1":"4","A-D10":"1","A-D11":"1","A-W219":"1","A-D16":"1","A-C42":"1","A-C41":"1","A-W221a":"1","A-W221b":"1","A-C48":"1","A-C108":"1","A-W242":"2","A-D24":"2","A-W223":"2","A-W243":"2","A-D84":"2","A-C52":"2","A-W222":"2","A-C57":"2","A-C54":"2","A-C55":"2","A-C91":"2","A-C56":"2","A-C88":"2","A-D20b":"3","A-D13":"3","A-W238":"3","A-D20a":"3","A-D21a":"3","A-D23":"3","A-C78":"3","A-C81":"3","A-D102":"3","A-D103":"3","A-W232":"3","A-W234":"3","A-W229":"3","A-W227":"3","A-C68":"3","A-W235":"3","A-W241":"3","A-C84":"3","A-M55":"3","A-C80":"3","A-C106":"3","A-C64":"3","A-T4":"3","A-T3":"3","A-F8":"3","A-C110":"4","A-D12":"4","A-D15":"4","A-W252":"4","A-D18":"4","A-D19":"4","A-D104a":"4","A-D25":"4","A-C113":"4","A-C100":"4","A-C94":"4","A-W247":"4","A-W244":"4","A-W249":"4","A-W251a":"4","A-W253":"4","A-M56":"4","A-M58":"4","A-C101":"4","A-S178":"4","A-T2":"5","A-D21b":"5","A-C97":"5","A-D22c":"5","A-C103":"5","A-W224":"5","A-C89":"5","A-C66":"5","A-C75":"5","A-W261":"1","A-D109":"1","A-C185":"1","A-D85":"1","A-D86":"1","A-C180":"1","A-W255":"1","A-D112":"1","A-W256a":"1","A-M53":"1","A-W258":"1","A-W259a":"1","A-W263":"1","A-C134":"1","A-C187":"1","A-C115":"1","A-C171":"1","A-C116":"1","A-C118":"1","A-C120":"1","A-F23":"1","A-CASE-tail-03-1":"1","A-CASE-tail-05-2":"1","A-W265":"2","A-W262":"2","A-D32":"2","A-D108":"2","A-C146":"2","A-C122":"2","A-W264":"2","A-D26":"3","A-T7":"3","A-D30":"3","A-D31a":"3","A-C176":"3","A-C145":"3","A-W272":"3","A-D110":"3","A-C139":"3","A-C189":"3","A-C166":"3","A-W266":"3","A-W270":"3","A-C167":"3","A-C178":"3","A-C141":"3","A-C148":"3","A-T5":"3","A-C150":"3","A-CASE-tail-05-3":"3","A-D29":"4","A-D87":"4","A-W271b":"4","A-D31b":"5","A-C155":"5","A-C164":"5","A-C161":"5","A-C203":"1","A-D36":"1","A-D43a":"1","A-C220":"1","A-C205":"1","A-D42a":"1","A-D42b":"1","A-W280":"1","A-W286":"1","A-C202":"1","A-D88a":"1","A-W292":"1","A-C213":"1","A-C200":"1","A-W290":"1","A-W288":"1","A-W291":"1","A-CASE-tail-23-2":"1","A-D33a":"2","A-D34":"2","A-C198":"2","A-W295":"2","A-D88b":"2","A-D114":"2","A-W277":"2","A-W281":"2","A-W282":"2","A-CASE-tail-12-1":"2","A-CASE-tail-13-2":"2","A-C217":"3","A-D37":"3","A-D39":"3","A-D43b":"3","A-D44a":"3","A-M60":"3","A-D89":"3","A-M72":"3","A-W293":"3","A-W301":"3","A-W294":"3","A-W297":"3","A-M59":"3","A-CASE-tail-10-1":"3","A-CASE-tail-10-2":"3","A-CASE-tail-11-1":"3","A-D40":"4","A-D41":"4","A-W303":"4","A-C214":"4","A-C215":"4","A-D44b":"5","A-D45":"1","A-W307":"1","A-D56b":"1","A-C243":"1","A-W305":"1","A-W306":"1","A-D56a":"1","A-D57":"1","A-D58":"1","A-D120":"1","A-D59":"1","A-C250":"1","A-D95a":"1","A-D62":"1","A-C227":"1","A-D92b":"1","A-D122":"1","A-C221":"1","A-C226":"1","A-D95b":"1","A-M66":"1","A-C232":"1","A-D116":"1","A-W309":"1","A-C230":"1","A-F46":"1","A-C236":"1","A-M65":"1","A-M67":"1","A-C222":"1","A-C224":"1","A-C278":"1","A-C244":"1","A-C258":"1","A-CASE-tail-18-3":"1","A-D48":"2","A-D49":"2","A-D123":"2","A-D50":"2","A-D51":"2","A-T11":"2","A-C261":"2","A-D61":"2","A-C263":"2","A-D91b":"2","A-C269":"2","A-D92a":"2","A-C253":"2","A-D93a":"2","A-D93b":"2","A-D96b":"2","A-W318":"2","A-D124":"2","A-W315":"2","A-W316":"2","A-W317":"2","A-T13":"2","A-C265":"2","A-C267":"2","A-CASE-tail-15-1":"2","A-CASE-tail-20-2":"2","A-D126":"3","A-M69":"3","A-W330":"3","A-W331b":"3","A-C289":"3","A-W331a":"3","A-C291":"3","A-C302":"3","A-D55":"4","A-D60":"4","A-T14":"4","A-C274":"4","A-W334":"4","A-W333b":"4","A-C292":"4","A-C301":"4","A-C293":"4","A-C298":"4","A-C299":"4","A-CASE-example-03-1":"4","A-D52":"5","A-D53":"5","A-D54a":"5","A-D54b":"5","A-C287":"5","A-D94b":"5","A-W327":"5","A-D94a":"5","A-W324":"5","A-M68":"5","A-D125":"5","A-W326":"5","A-C282":"5","A-W335":"5","A-C277":"5","A-C286":"5","A-D63":"1","A-C321":"1","A-D64":"1","A-C307":"1","A-D65":"1","A-D73b":"1","A-D67":"1","A-D73a":"1","A-C305":"1","A-W341a":"1","A-W337":"1","A-W341b":"1","A-W339a":"1","A-W339b":"1","A-F59":"1","A-CASE-tail-22-2":"1","A-CASE-tail-22-3":"1","A-C314":"2","A-D68":"2","A-D69":"2","A-D70a":"2","A-D71a":"2","A-D71b":"2","A-C313":"2","A-D74":"2","A-D97":"2","A-M75":"2","A-M30":"2","A-W347":"2","A-W346":"2","A-W343":"2","A-W345":"2","A-C319":"2","A-F53":"2","A-S74":"2","A-CASE-tail-24-3":"2","A-CASE-example-04-1":"2","A-CASE-example-04-3":"2","A-D72":"3","A-CASE-tail-22-1":"3","A-C320":"3","A-D75":"1","A-D80":"1","A-C325":"1","A-D98a":"1","A-D127":"1","A-W352":"1","A-W350":"1","A-D76":"2","A-D77":"2","A-C338":"2","A-D78":"2","A-D79":"2","A-D98b":"2","A-F66":"2","A-W355":"2","A-W349":"2","A-C339":"2","A-C329":"2","A-C331":"2","A-T15":"2","A-F65":"2","A-M80":"3","A-M6":"1","A-W17":"2","A-W17a":"2","A-W18":"1","A-W20":"1","A-M7":"1","A-W21":"2","A-M8":"2","A-W23":"1","A-M10":"1","A-W24":"1","A-M9":"2","A-W135a":"1","A-W132":"1","A-W134a":"1","A-CASE-tail-09-3":"1","A-W127":"2","A-W137":"1","A-W136":"2","A-W179":"1","A-W179b":"1","A-W185":"2","A-W180b":"2","A-W183":"2","A-W182":"3","A-W186":"1","A-G43":"1","A-W189":"2","A-W188b":"2","A-G48":"2","A-W193":"1","A-W197":"1","A-W195":"2","A-D1":"1","A-W198":"1","A-D81":"1","A-F1":"1","A-T1":"2","A-C2":"2","A-D2":"2","A-D3":"2","A-C1":"2"};
+const sectionOwner=q=>sectionOf[q.id]||sectionOf[ownerOf.get(q.id)?.id]||"";
+
+const state={ch:0,sec:'',source:'all',search:'',answers:{},positions:{}};
 const politicsFilters={politicsScope:'priority',politicsStars:'',politicsFreq:''};
 if(isPolitics)Object.assign(state,politicsFilters);
 try{
@@ -249,6 +255,8 @@ try{
  else if(subject.id==='criminal')state.answers=JSON.parse(localStorage.getItem('faji-choices:criminal:v1')||'{}').answers||{};
 }catch{}
 if(!Number.isInteger(state.ch)||state.ch<0||state.ch>chapters.length) state.ch=0;
+if(!sectionGroups[state.ch]?.some(x=>x.id===state.sec))state.sec='';
+const expandedSections=new Set(state.ch?[state.ch]:[]);
 for(const [oldId,newId] of Object.entries(aliases)){
  const old=state.answers[oldId], current=state.answers[newId];
  if(!old)continue;
@@ -314,7 +322,7 @@ function activeBank(){
 }
 function list(){
  const terms=state.search.normalize('NFKC').toLowerCase().split(/[\s,，、]+/).filter(Boolean);
- return activeBank().filter(q=>(!state.ch||q.ch===state.ch)&&(state.source==='all'||topic(q)===state.source)&&
+ return activeBank().filter(q=>(!state.ch||q.ch===state.ch)&&(!state.sec||sectionOwner(q)===state.sec)&&(state.source==='all'||topic(q)===state.source)&&
   terms.every(term=>searchable.get(q.id).includes(term)));
 }
 const sharedTerms = '独立实施|同一行为|当场使用暴力|违反国家规定|以非法占有为目的|以牟利为目的|以营利为目的|承担连带责任|承担补充责任|承担相应责任|本级人大常委会|未经许可|未经批准|未经同意|足以危及|法定事由|法律后果|构成要件|重大过失|公序良俗|如实供述|自动投案|没有正当理由|明确表示拒绝|实际控制|无权处分|善意取得|应当知道|不予保护|情节严重|数额较大|主要责任|实际交付|拒不履行|附带民事诉讼';
@@ -477,15 +485,20 @@ function nav(){
  if(isPolitics)for(const name of Object.keys(politicsFilters))$(name).value=state[name];
  const counts=new Array(chapters.length+1).fill(0);
  for(const q of activeBank()){counts[0]++;counts[q.ch]++;}
- $('chapters').innerHTML=[isPolitics?'全部专题':'全章',...chapters].map((label,i)=>'<button type="button" class="ch" data-ch="'+i+'" aria-current="'+(i===state.ch)+'"><span>'+esc(!isPolitics&&i?'第 '+i+' 章 · '+label:label)+'</span><small>'+counts[i]+'</small></button>').join('');
+ $('chapters').innerHTML=[isPolitics?'全部专题':'全章',...chapters].map((label,i)=>{
+ const sections=sectionGroups[i]||[];const expanded=expandedSections.has(i);const show=sections.length&&mode==='practice';
+ const btn='<button type="button" class="ch" data-ch="'+i+'" aria-current="'+(i===state.ch&&!state.sec)+'"><span>'+esc(i?'第 '+i+' 章 · '+label:label)+'</span><small>'+counts[i]+'</small></button>';
+ return '<div class="section-chapter"><div class="section-heading">'+btn+(show?'<button type="button" class="section-toggle" data-expand="'+i+'" aria-expanded="'+expanded+'" aria-label="展开或收起小节">'+(expanded?'▾':'▸')+'</button>':'')+'</div>'+(show&&expanded?'<div class="section-list">'+sections.map(sec=>'<button type="button" class="ch section-item" data-ch="'+i+'" data-sec="'+sec.id+'" aria-current="'+(state.ch===i&&state.sec===sec.id)+'"><span>'+esc(sec.label)+'</span><small>'+sec.count+'</small></button>').join('')+'</div>':'')+'</div>';
+ }).join('');
  $('eyebrow').textContent=subject.name+(mode==='mistakes'?' · 错题本':' · 速刷');
  $('chapterTitle').textContent=state.ch?(isPolitics?'':'第 '+state.ch+' 章　')+chapters[state.ch-1]:mode==='mistakes'?'待订正的题':isPolitics?'全部专题':'全部章节';
+ if(state.sec&&mode==='practice')$('chapterTitle').textContent+=' / '+(sectionGroups[state.ch]?.find(x=>x.id===state.sec)?.label||'');
  $('sourceFilter').value=state.source;
  $('chapterActions').hidden=mode!=='practice'||!state.ch;
  $('clearChapter').disabled=!chapterQuestions().some(q=>openRounds.has(q.id));
 }
 function chapterQuestions(){
- return allQuestions.filter(q=>(ownerOf.get(q.id)?.ch??q.ch)===state.ch);
+ return allQuestions.filter(q=>(ownerOf.get(q.id)?.ch??q.ch)===state.ch&&(!state.sec||sectionOwner(q)===state.sec));
 }
 function classifications(q,i,selected,result){
  if(!result)return selected.has(i)?['selected',''] :['',''];
@@ -609,7 +622,7 @@ function renderList({top=0,position=null}={}){
  });
 }
 function positionKey(){
- const section=state.ch+'/'+state.source;
+ const section=state.ch+'/'+state.source+(state.sec?'/sec-'+state.sec:'');
  return isPolitics?section+'/'+Object.keys(politicsFilters).map(name=>state[name]).join('/'):section;
 }
 function rememberPosition(){
@@ -721,19 +734,19 @@ $('nextOrigin').onclick=()=>{
  $('originQuiz').querySelector('.question').focus({preventScroll:true});
 };
 loadTrigger.onclick=()=>appendCards();
-$('chapters').onclick=event=>{const button=event.target.closest('[data-ch]');if(!button)return;
- rememberPosition();state.ch=Number(button.dataset.ch);state.search='';
+$('chapters').onclick=event=>{const toggle=event.target.closest('[data-expand]');if(toggle){const ch=Number(toggle.dataset.expand);if(expandedSections.has(ch))expandedSections.delete(ch);else expandedSections.add(ch);nav();return;}const button=event.target.closest('[data-ch]');if(!button)return;
+ rememberPosition();state.ch=Number(button.dataset.ch);state.sec=button.dataset.sec||'';if(state.ch)expandedSections.add(state.ch);state.search='';state.source='all';
  $('sidebar').classList.remove('open');$('chapterMenu').setAttribute('aria-expanded','false');
  renderList({position:mode==='practice'?state.positions[positionKey()]:null});};
 $('chapterMenu').onclick=()=>{const shown=$('sidebar').classList.toggle('open');$('chapterMenu').setAttribute('aria-expanded',String(shown));};
 function openNotebook(ch){
  if(mode==='practice'){
    rememberPosition();
-   practiceView={filters:{ch:state.ch,source:state.source,search:state.search},top:window.scrollY};
+   practiceView={filters:{ch:state.ch,sec:state.sec,source:state.source,search:state.search},top:window.scrollY};
    notebookRounds.clear();
  }
  mode='mistakes';
- Object.assign(state,{ch,source:'all',search:''});
+ Object.assign(state,{ch,sec:'',source:'all',search:''});
  $('wrongFilter').value='all';
  renderList();
 }
@@ -762,7 +775,7 @@ $('clearChapter').onclick=()=>{
    }
  }
  for(const position of Object.keys(state.positions)){
-   if(position.startsWith(state.ch+'/'))delete state.positions[position];
+   if(position.startsWith(state.ch+'/')&&(!state.sec||position.endsWith('/sec-'+state.sec)))delete state.positions[position];
  }
  renderList();
 };
@@ -772,7 +785,7 @@ $('sourceFilter').onchange=event=>{
 };
 function doSearch(event){
  if(event.isComposing||state.search===event.target.value)return;
- rememberPosition();state.search=event.target.value;state.ch=0;state.source='all';renderList();
+ rememberPosition();state.search=event.target.value;state.ch=0;state.sec='';state.source='all';renderList();
 }
 $('search').oninput=doSearch;
 $('search').oncompositionend=doSearch;

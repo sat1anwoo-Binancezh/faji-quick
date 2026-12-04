@@ -142,6 +142,8 @@ body:has(#origin[open]){overflow:hidden}
  .state{font-size:.72rem}
  .section-end{align-items:stretch}
 }
+
+.section-heading{display:flex;align-items:center;gap:3px}.section-heading>.ch{flex:1;min-width:0}.section-toggle{border:0;background:transparent;color:inherit;padding:8px;cursor:pointer;font-size:16px}.section-list{padding-left:15px;border-left:1px solid #a9b7c955;margin-left:10px}.section-item{font-size:.88em!important;text-align:left;width:100%;opacity:.94}.section-item[aria-current="true"]{opacity:1}
 </style>
 </head>
 <body>
@@ -240,7 +242,11 @@ $('subjectMenu').onchange=event=>{
 };
 $('sidebarTitle').textContent=subject.name+'章节';
 const allQuestions=[...quick,...questions];
-const state={ch:0,source:'all',search:'',answers:{},positions:{}};
+const sectionGroups={"1":[{"id":"1","label":"宪法特征与分类","count":5},{"id":"2","label":"宪法历史与修宪沿革","count":6},{"id":"3","label":"宪法基本原则与规范","count":10},{"id":"4","label":"综合规则与其他考点","count":2}],"2":[{"id":"1","label":"制宪修宪与解释","count":5},{"id":"2","label":"合宪性审查与备案","count":7},{"id":"3","label":"综合规则与其他考点","count":3}],"3":[{"id":"1","label":"国家性质与基本经济政治制度","count":9},{"id":"2","label":"选举与代表资格","count":10},{"id":"3","label":"行政区划与民族自治","count":5},{"id":"4","label":"特别行政区","count":8},{"id":"5","label":"基层群众自治","count":11}],"4":[{"id":"1","label":"公民资格与平等","count":5},{"id":"2","label":"政治自由与人身自由","count":9},{"id":"3","label":"社会经济权利与监督权","count":4},{"id":"4","label":"基本义务与家庭保障","count":3}],"5":[{"id":"1","label":"议案质询罢免与代表保障","count":4},{"id":"2","label":"选举任免与组织机构","count":9},{"id":"3","label":"国家机构职权与关系","count":9},{"id":"4","label":"综合规则与其他考点","count":2}]};
+const sectionOf={"A-K1-2":"1","A-K1-3":"1","A-K2-1":"1","A-K2-2":"1","A-K3-3":"1","A-K3-2":"2","A-K4-2":"2","A-K5-1":"2","A-K5-2":"2","A-K5-3":"2","A-K6-1":"2","A-K3-1":"3","A-K6-2":"3","A-K7-1":"3","A-K7-2":"3","A-K7-3":"3","A-K8-1":"3","A-K8-2":"3","A-K9-1":"3","A-K9-2":"3","A-K131-3":"3","A-K1-1":"4","A-K4-1":"4","A-K10-1":"1","A-K10-2":"1","A-K11-1":"1","A-K11-2":"1","A-K11-3":"1","A-K12-1":"2","A-K12-3":"2","A-K13-1":"2","A-K14-1":"2","A-K14-2":"2","A-K15-1":"2","A-K132-1":"2","A-K132-2":"3","A-K15-2":"3","A-K15-3":"3","A-K16-1":"1","A-K16-2":"1","A-K16-3":"1","A-K16-4":"1","A-K137-1":"1","A-K138-1":"1","A-K138-2":"1","A-K139-1":"1","A-K139-2":"1","A-K17-1":"2","A-K17-2":"2","A-K18-1":"2","A-K18-2":"2","A-K19-2":"2","A-K19-3":"2","A-K24-1":"2","A-K27-2":"2","A-K136-1":"2","A-K136-2":"2","A-K20-1":"3","A-K20-2":"3","A-K20-3":"3","A-K135-1":"3","A-K135-2":"3","A-K21-1":"4","A-K21-2":"4","A-K21-3":"4","A-K21-4":"4","A-K22-1":"4","A-K22-2":"4","A-K134-1":"4","A-K134-2":"4","A-K23-1":"5","A-K23-2":"5","A-K23-3":"5","A-K24-2":"5","A-K24-3":"5","A-K25-1":"5","A-K25-2":"5","A-K26-1":"5","A-K26-2":"5","A-K27-1":"5","A-K137-2":"5","A-K28-1":"1","A-K28-2":"1","A-K29-1":"1","A-K29-2":"1","A-K30-1":"1","A-K30-2":"2","A-K31-1":"2","A-K31-2":"2","A-K32-1":"2","A-K32-2":"2","A-K32-3":"2","A-K36-1":"2","A-K36-2":"2","A-K36-3":"2","A-K33-1":"3","A-K33-2":"3","A-K34-1":"3","A-K35-1":"3","A-K34-2":"4","A-K34-3":"4","A-K35-2":"4","A-K39-1":"1","A-K40-1":"1","A-K40-2":"1","A-K40-3":"1","A-K37-3":"2","A-K38-1":"2","A-K39-2":"2","A-K42-2":"2","A-K42-3":"2","A-K45-2":"2","A-K45-3":"2","A-K46-1":"2","A-K140-2":"2","A-K37-1":"3","A-K41-1":"3","A-K42-1":"3","A-K43-1":"3","A-K44-1":"3","A-K44-2":"3","A-K46-2":"3","A-K141-1":"3","A-K141-3":"3","A-K38-4":"4","A-K41-2":"4"};
+const sectionOwner=q=>sectionOf[q.id]||sectionOf[ownerOf.get(q.id)?.id]||"";
+
+const state={ch:0,sec:'',source:'all',search:'',answers:{},positions:{}};
 const politicsFilters={politicsScope:'priority',politicsStars:'',politicsFreq:''};
 if(isPolitics)Object.assign(state,politicsFilters);
 try{
@@ -249,6 +255,8 @@ try{
  else if(subject.id==='criminal')state.answers=JSON.parse(localStorage.getItem('faji-choices:criminal:v1')||'{}').answers||{};
 }catch{}
 if(!Number.isInteger(state.ch)||state.ch<0||state.ch>chapters.length) state.ch=0;
+if(!sectionGroups[state.ch]?.some(x=>x.id===state.sec))state.sec='';
+const expandedSections=new Set(state.ch?[state.ch]:[]);
 for(const [oldId,newId] of Object.entries(aliases)){
  const old=state.answers[oldId], current=state.answers[newId];
  if(!old)continue;
@@ -314,7 +322,7 @@ function activeBank(){
 }
 function list(){
  const terms=state.search.normalize('NFKC').toLowerCase().split(/[\s,，、]+/).filter(Boolean);
- return activeBank().filter(q=>(!state.ch||q.ch===state.ch)&&(state.source==='all'||topic(q)===state.source)&&
+ return activeBank().filter(q=>(!state.ch||q.ch===state.ch)&&(!state.sec||sectionOwner(q)===state.sec)&&(state.source==='all'||topic(q)===state.source)&&
   terms.every(term=>searchable.get(q.id).includes(term)));
 }
 const sharedTerms = '独立实施|同一行为|当场使用暴力|违反国家规定|以非法占有为目的|以牟利为目的|以营利为目的|承担连带责任|承担补充责任|承担相应责任|本级人大常委会|未经许可|未经批准|未经同意|足以危及|法定事由|法律后果|构成要件|重大过失|公序良俗|如实供述|自动投案|没有正当理由|明确表示拒绝|实际控制|无权处分|善意取得|应当知道|不予保护|情节严重|数额较大|主要责任|实际交付|拒不履行|附带民事诉讼';
@@ -477,15 +485,20 @@ function nav(){
  if(isPolitics)for(const name of Object.keys(politicsFilters))$(name).value=state[name];
  const counts=new Array(chapters.length+1).fill(0);
  for(const q of activeBank()){counts[0]++;counts[q.ch]++;}
- $('chapters').innerHTML=[isPolitics?'全部专题':'全章',...chapters].map((label,i)=>'<button type="button" class="ch" data-ch="'+i+'" aria-current="'+(i===state.ch)+'"><span>'+esc(!isPolitics&&i?'第 '+i+' 章 · '+label:label)+'</span><small>'+counts[i]+'</small></button>').join('');
+ $('chapters').innerHTML=[isPolitics?'全部专题':'全章',...chapters].map((label,i)=>{
+ const sections=sectionGroups[i]||[];const expanded=expandedSections.has(i);const show=sections.length&&mode==='practice';
+ const btn='<button type="button" class="ch" data-ch="'+i+'" aria-current="'+(i===state.ch&&!state.sec)+'"><span>'+esc(i?'第 '+i+' 章 · '+label:label)+'</span><small>'+counts[i]+'</small></button>';
+ return '<div class="section-chapter"><div class="section-heading">'+btn+(show?'<button type="button" class="section-toggle" data-expand="'+i+'" aria-expanded="'+expanded+'" aria-label="展开或收起小节">'+(expanded?'▾':'▸')+'</button>':'')+'</div>'+(show&&expanded?'<div class="section-list">'+sections.map(sec=>'<button type="button" class="ch section-item" data-ch="'+i+'" data-sec="'+sec.id+'" aria-current="'+(state.ch===i&&state.sec===sec.id)+'"><span>'+esc(sec.label)+'</span><small>'+sec.count+'</small></button>').join('')+'</div>':'')+'</div>';
+ }).join('');
  $('eyebrow').textContent=subject.name+(mode==='mistakes'?' · 错题本':' · 速刷');
  $('chapterTitle').textContent=state.ch?(isPolitics?'':'第 '+state.ch+' 章　')+chapters[state.ch-1]:mode==='mistakes'?'待订正的题':isPolitics?'全部专题':'全部章节';
+ if(state.sec&&mode==='practice')$('chapterTitle').textContent+=' / '+(sectionGroups[state.ch]?.find(x=>x.id===state.sec)?.label||'');
  $('sourceFilter').value=state.source;
  $('chapterActions').hidden=mode!=='practice'||!state.ch;
  $('clearChapter').disabled=!chapterQuestions().some(q=>openRounds.has(q.id));
 }
 function chapterQuestions(){
- return allQuestions.filter(q=>(ownerOf.get(q.id)?.ch??q.ch)===state.ch);
+ return allQuestions.filter(q=>(ownerOf.get(q.id)?.ch??q.ch)===state.ch&&(!state.sec||sectionOwner(q)===state.sec));
 }
 function classifications(q,i,selected,result){
  if(!result)return selected.has(i)?['selected',''] :['',''];
@@ -609,7 +622,7 @@ function renderList({top=0,position=null}={}){
  });
 }
 function positionKey(){
- const section=state.ch+'/'+state.source;
+ const section=state.ch+'/'+state.source+(state.sec?'/sec-'+state.sec:'');
  return isPolitics?section+'/'+Object.keys(politicsFilters).map(name=>state[name]).join('/'):section;
 }
 function rememberPosition(){
@@ -721,19 +734,19 @@ $('nextOrigin').onclick=()=>{
  $('originQuiz').querySelector('.question').focus({preventScroll:true});
 };
 loadTrigger.onclick=()=>appendCards();
-$('chapters').onclick=event=>{const button=event.target.closest('[data-ch]');if(!button)return;
- rememberPosition();state.ch=Number(button.dataset.ch);state.search='';
+$('chapters').onclick=event=>{const toggle=event.target.closest('[data-expand]');if(toggle){const ch=Number(toggle.dataset.expand);if(expandedSections.has(ch))expandedSections.delete(ch);else expandedSections.add(ch);nav();return;}const button=event.target.closest('[data-ch]');if(!button)return;
+ rememberPosition();state.ch=Number(button.dataset.ch);state.sec=button.dataset.sec||'';if(state.ch)expandedSections.add(state.ch);state.search='';state.source='all';
  $('sidebar').classList.remove('open');$('chapterMenu').setAttribute('aria-expanded','false');
  renderList({position:mode==='practice'?state.positions[positionKey()]:null});};
 $('chapterMenu').onclick=()=>{const shown=$('sidebar').classList.toggle('open');$('chapterMenu').setAttribute('aria-expanded',String(shown));};
 function openNotebook(ch){
  if(mode==='practice'){
    rememberPosition();
-   practiceView={filters:{ch:state.ch,source:state.source,search:state.search},top:window.scrollY};
+   practiceView={filters:{ch:state.ch,sec:state.sec,source:state.source,search:state.search},top:window.scrollY};
    notebookRounds.clear();
  }
  mode='mistakes';
- Object.assign(state,{ch,source:'all',search:''});
+ Object.assign(state,{ch,sec:'',source:'all',search:''});
  $('wrongFilter').value='all';
  renderList();
 }
@@ -762,7 +775,7 @@ $('clearChapter').onclick=()=>{
    }
  }
  for(const position of Object.keys(state.positions)){
-   if(position.startsWith(state.ch+'/'))delete state.positions[position];
+   if(position.startsWith(state.ch+'/')&&(!state.sec||position.endsWith('/sec-'+state.sec)))delete state.positions[position];
  }
  renderList();
 };
@@ -772,7 +785,7 @@ $('sourceFilter').onchange=event=>{
 };
 function doSearch(event){
  if(event.isComposing||state.search===event.target.value)return;
- rememberPosition();state.search=event.target.value;state.ch=0;state.source='all';renderList();
+ rememberPosition();state.search=event.target.value;state.ch=0;state.sec='';state.source='all';renderList();
 }
 $('search').oninput=doSearch;
 $('search').oncompositionend=doSearch;
